@@ -103,6 +103,7 @@ function makeCard(entry: PortfolioEntry, showTitle = true): HTMLElement {
 
   if (entry.details?.length) {
     const details = document.createElement('ul');
+    details.className = 'entry-description';
     for (const detail of entry.details) {
       const item = document.createElement('li');
       item.textContent = detail;
