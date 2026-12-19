@@ -170,7 +170,8 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .hero-card {
   --glass-depth: 49;
   width: 100%;
-  padding: clamp(1.3rem, 3.4vw, 2.95rem);
+  padding-block: clamp(2.5rem, 5.4vw, 4.75rem);
+  padding-inline: clamp(1.3rem, 3.4vw, 2.95rem);
 }
 .hero-card h1 { margin: .11em 0 .2em; font-size: clamp(3.2rem, 7.3vw, 7.25rem); line-height: .89; letter-spacing: -.059em; font-weight: 770; font-variation-settings: 'opsz' 65; }
 .hero-summary { max-width: 35rem; color: var(--text); font-size: clamp(1rem, 1.35vw, 1.16rem); line-height: 1.43; }
