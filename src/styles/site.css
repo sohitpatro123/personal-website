@@ -153,7 +153,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.22fr) minmax(16rem, .95fr);
+  grid-template-columns: minmax(0, 1.22fr) minmax(16rem, 1.12fr);
   align-items: center;
   gap: clamp(1.5rem, 4vw, 5rem);
   min-height: max(34rem, calc(100svh - 6rem));
@@ -186,8 +186,8 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: repeat(12, minmax(0, 1fr));
-  height: clamp(18rem, 29vw, 26rem);
-  padding: 1.1rem 1.05rem .6rem;
+  height: clamp(21rem, 34vw, 30rem);
+  padding: 1.1rem .7rem .6rem;
 }
 .photo-stamp {
   --stamp-turn: -7deg;
@@ -560,8 +560,8 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 @media (max-width: 53rem) {
   .hero { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.7rem; min-height: calc(100svh - 6rem); padding-top: clamp(2.4rem, 8vw, 4.75rem); }
-  .hero-gallery { width: min(100%, 30rem); }
-  .stamp-grid { height: clamp(17rem, 65vw, 22rem); }
+  .hero-gallery { width: min(100%, 34rem); }
+  .stamp-grid { height: clamp(19rem, 75vw, 26rem); }
   .entry-list { grid-template-columns: minmax(0, 1fr); row-gap: 1.2rem; }
   .entry-list > .entry {
     grid-column: 1;
