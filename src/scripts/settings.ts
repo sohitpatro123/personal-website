@@ -47,3 +47,38 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-show-port
     }
   });
 }
+
+const navigation = document.querySelector<HTMLElement>('.nav-glass');
+const answerView = document.getElementById('answer-view');
+
+if (navigation && answerView) {
+  const links = [...navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  const stops = links.flatMap(link => {
+    // Education is the first section in the Experience portion of the portfolio.
+    const id = link.hash === '#experience' ? 'education' : link.hash.slice(1);
+    const section = document.getElementById(id);
+    return section ? [{ link, section }] : [];
+  }).reverse();
+  let updatePending = false;
+
+  const updateCurrentLink = () => {
+    if (updatePending) return;
+    updatePending = true;
+    requestAnimationFrame(() => {
+      updatePending = false;
+      const readingLine = navigation.getBoundingClientRect().bottom + 36;
+      const current = stops.find(({ section }) =>
+        section.getClientRects().length && section.getBoundingClientRect().top <= readingLine)?.link ?? links[0];
+      for (const link of links) {
+        if (answerView.hidden && link === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  document.addEventListener('scroll', updateCurrentLink, { capture: true, passive: true });
+  window.addEventListener('hashchange', updateCurrentLink);
+  window.addEventListener('resize', updateCurrentLink);
+  new MutationObserver(updateCurrentLink).observe(answerView, { attributes: true, attributeFilter: ['hidden'] });
+  updateCurrentLink();
+}

@@ -123,7 +123,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   justify-content: center;
   align-items: center;
   gap: clamp(.27rem, .75vw, .59rem);
-  padding: .3rem;
+  padding: .32rem clamp(.55rem, 1.4vw, 1.1rem);
   border-radius: 99rem;
 }
 .site-bar .glass-control {
@@ -138,6 +138,11 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   --nav-control-border: var(--hairline);
   --nav-control-rim: inset 0 1px 1px rgb(255 251 248 / .49);
   background-color: var(--glass-hover);
+}
+.site-bar .glass-control[aria-current='location'] {
+  --glass-hover: rgb(10 18 28 / .82);
+  color: #d4edff;
+  background-color: rgb(5 11 20 / .72);
 }
 @media (hover: hover) {
   .site-bar .glass-control:hover {
@@ -585,7 +590,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   [data-carousel] { --carousel-inset: 5%; }
 }
 @media (max-width: 29rem) {
-  .nav-glass { gap: .18rem; padding: .24rem; }
+  .nav-glass { gap: .18rem; padding: .24rem .48rem; }
   .site-bar .glass-control { min-height: 2.75rem; padding-inline: .27rem; font-size: .74rem; }
   .hero-card h1 { font-size: clamp(2.72rem, 11vw, 4.1rem); }
   .stamp-paper { padding: .53rem .53rem .59rem; }
