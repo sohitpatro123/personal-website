@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio editor</title>
+<link rel="icon" href="/favicon-code.png" type="image/png" sizes="64x64">
+<style>
+  * { box-sizing:border-box }
+  :root {
+    color-scheme: dark;
+    background: #080808;
+    color: #fafafa;
+    font: 1rem/1.45 'Segoe UI',sans-serif;
+    --field-background: #171717;
+    --field-border: #515151;
+    --field-radius: .65rem;
+  }
+  body { margin: 0 }
+  main { max-width: 58rem; margin: auto; padding: clamp(1rem,4vw,3rem) 1.2rem }
+  header,footer,.choice { display:flex; align-items:center; gap:.8rem; flex-wrap:wrap }
+  header { justify-content: space-between; margin-bottom: 1.5rem }
+  header a { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; padding: .5rem .85rem; border-radius: var(--field-radius); border: 1px solid var(--field-border) }
+  header a:hover { background: #262626 }
+  header a img { display: block; width: 1.45rem; height: 1.45rem }
+  h1 { font-size: clamp(1.85rem, 5vw, 3.25rem); letter-spacing: -.055em; margin: 0 }
+  a, label,output { color:#ddd }
+  label { display:grid; gap:.4rem; font-size:.88rem; font-weight: 600 }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem }
+  input,select,textarea,button { border:1px solid var(--field-border); border-radius:var(--field-radius); background:var(--field-background); color:white; padding:.68rem; font:inherit; font-size:1rem; min-width:0 }
+  :is(input,select,textarea,button,a):focus-visible { outline: 2px solid #fafafa; outline-offset: 3px }
+  textarea { resize:vertical; min-height:6rem }
+  input[type=checkbox] { width:1.1rem; height:1.1rem; margin:0 }
+  button { cursor:pointer; padding-inline:1rem }
+  button[type=submit] { color:#111; background:#fafafa; font-weight:700 }
+  button:disabled { opacity:.5; cursor:wait }
+  #remove { margin-left:auto }
+  .editor-selection label { position: relative; }
+  .editor-selection label::after {
+    content: '';
+    position: absolute;
+    right: 1rem;
+    bottom: 1.22rem;
+    width: .45rem;
+    height: .45rem;
+    border: solid #cfcfcf;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  .editor-selection select {
+    appearance: none;
+    width: 100%;
+    min-height: 2.85rem;
+    padding-inline-end: 2.25rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .editor-selection select:hover:not(:disabled) { border-color: #8a8a8a; }
+  .editor-selection select:disabled { cursor: wait; }
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    .editor-selection select, .editor-selection ::picker(select) { appearance: base-select; }
+    .editor-selection select::picker-icon { display: none; }
+    .editor-selection ::picker(select) {
+      margin-block-start: .2rem;
+      padding: .25rem;
+      border: 1px solid var(--field-border);
+      border-radius: var(--field-radius);
+      background: var(--field-background);
+      color: white;
+    }
+    .editor-selection option { padding: .5rem .65rem; border-radius: .4rem; }
+    .editor-selection option:is(:hover, :focus-visible, :checked) { background: #303030; }
+  }
+  @media (forced-colors: active) {
+    .editor-selection select { appearance: auto; }
+    .editor-selection label::after { display: none; }
+  }
+  fieldset { margin: 1rem 0; padding: clamp(1rem,3vw,1.6rem); border: 1px solid #363636; border-radius: .95rem; min-width:0; display:grid; gap: 1.25rem; background: #101010 }
+  .links { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid #363636 }
+  .links h2 { margin: 0; font-size: 1.05rem }
+  footer { padding-block: .65rem }
+  output { display:block; margin-top:.25rem }
+  .rebuild-prompt { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #363636 }
+  .rebuild-prompt h2 { margin: 0 0 .75rem }
+  .prompt-frame {
+    display: grid;
+    height: 21rem;
+    min-height: 12rem;
+    margin-block: .75rem;
+    padding: .55rem;
+    overflow: hidden;
+    resize: vertical;
+    border: 1px solid var(--field-border);
+    border-radius: var(--field-radius);
+    background: var(--field-background);
+  }
+  .prompt-frame:focus-within { outline: 2px solid #fafafa; outline-offset: 3px; }
+  .rebuild-prompt textarea {
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    resize: none;
+    outline: none;
+    font-family: Consolas, monospace;
+    scrollbar-width: thin;
+    scrollbar-color: #666 var(--field-background);
+  }
+  .rebuild-prompt textarea:focus-visible { outline: none; }
+  [hidden] { display:none }
+  @media(max-width:32rem) { .grid { grid-template-columns:1fr } }
+</style>
+<main>
+  <header><h1>Portfolio editor</h1><a href="http://127.0.0.1:4321/" target="_blank" rel="noopener">View portfolio <img src="/favicon-code.png" alt="" width="24" height="24"></a></header>
+  <form>
+    <div class="grid editor-selection">
+      <label>Section<select id="section" disabled>
+        <option value="projects">Projects</option>
+        <option value="experience">Experience</option>
+        <option value="education">Education</option>
+        <option value="profile">Home intro</option>
+        <option value="honors">Honors</option>
+        <option value="toolkit">Tech Stack</option>
+        <option value="contacts">Get in touch</option>
+        <option value="portfolioFacts">Composer facts</option>
+      </select></label>
+      <label>Entry<select id="entry"></select></label>
+    </div>
+    <fieldset></fieldset>
+    <footer>
+      <button type="submit" disabled>Save and rebuild</button>
+      <button type="button" id="remove" hidden>Delete entry</button>
+      <button type="button" id="retry" hidden>Retry build</button>
+    </footer>
+    <output aria-live="polite"></output>
+  </form>
+  <section class="rebuild-prompt" aria-labelledby="rebuild-title">
+    <h2 id="rebuild-title">Website rebuild prompt</h2>
+    <p>The prompt includes your saved portfolio content. Supply the listed image assets alongside it.</p>
+    <label for="rebuild-prompt">Copy-ready prompt</label>
+    <div class="prompt-frame">
+    <textarea id="rebuild-prompt" readonly spellcheck="false">Build a complete, responsive personal portfolio for Sohit Patro from an empty repository. Deliver working source files, dependencies, local preview and editor commands, and a production build. Use Astro 5, TypeScript, vanilla JavaScript where needed, and Bricolage Grotesque for the public site. Use the portfolio JSON appended below as the single source of truth. Preserve the wording, dates, URL labels and order of the supplied entries. Do not invent projects, credentials, statistics or links.
+
+Assets
+Use the supplied dotted-grid glass wave image (glass-wave-dots.png) as a fixed, darkened full-viewport background. Use the supplied code-bracket artwork with white brackets and an orange slash as a 64×64 PNG favicon with a black squircle silhouette and transparent corners. Reuse that same icon beside View portfolio in the editor header. Use the verified white Georgia Tech and Ohio State marks in the Education cards. Create a small Atlanta photo collage with postage-stamp edges from the supplied Jackson Street Bridge, Piedmont Park and Midtown-at-dusk photos. Preserve their actual image credits and licenses. If an original asset is unavailable, clearly identify the placeholder so it can be replaced.
+
+Layout and styling
+Use a dark, cool-toned glass look with 90% panel transparency, thin reflective edges, clean white type, and generous separation between sections. Keep a compact floating glass navigation pill with Home, Experience, Projects and Contact. The Home view pairs the introduction and Explore my work button with the Atlanta collage. Give the Georgia Tech Education card more space and a larger heading than Ohio State. Keep both university marks static. Render the Experience and Projects sections as separate horizontal scroll-snap rails with centered cards, matching arrow controls, swipe support, and keyboard navigation. Size cards to their own content. Put headings and role or organization at the top, show muted location and regular-weight dates on a separate line, and render descriptions and bullets directly with no Details toggle. Keep Honors out of the public page until the JSON honors array contains at least one item. Render the Tech Stack as an unboxed text grid with four columns on desktop and two on mobile, with each skill separate. Use subtle viewport-based section motion when supported and honor reduced-motion preferences.
+
+Contact and question composer
+Inside a single glass contact panel, build an email form with recipient, an icon-only copy button, Subject and Message inputs, the icon-only paper-plane Send control, a Get in touch heading and links for GitHub, LinkedIn, Devpost and Email. Leave the phone number out of Get in touch. Use a thin focus underline for the fields and show an inline gray message for an empty message. On a valid submission, fly the plane across the viewport through a loop, then open the visitor’s mail app with a properly encoded draft. Skip the animation when reduced motion is requested. Place the separate question composer under the contact panel with small, regular-weight gray text and the default prompt “Ask me about my work”. Answer locally from the portfolio JSON, using accurate matching and a clear fallback for unsupported questions. Allow visitors to return to the normal portfolio. Center a small copyright line at the bottom with the current year.
+
+Local editor
+Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing and deleting entries. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location and validated links when applicable. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. Show save and build outcomes with a retry option. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
+
+Verification and delivery
+Style the editor in black, white, and neutral grays, with the supplied icon retaining its original colors. Match the Section and Entry dropdowns and their menus to the textboxes in fill, border and corner radius. Keep the chevrons integrated and preserve native keyboard navigation and visible focus states. Place the squircle icon beside View portfolio in its button. Use a rounded outer frame for the rebuild prompt with the scrollbar inset so it cannot cover the corners. Composer facts are optional snippets that cycle through the question field’s placeholder when a visitor presses the arrow with an empty field. Keep “Ask me about my work” as the initial placeholder and use the portfolio content to answer submitted questions.
+
+Provide npm scripts for dev, check, build, preview and edit. Run the Astro type check and production build. Verify the navigation, carousel controls and card sizing on desktop and mobile, the honors add/delete lifecycle, the editor shortcut and clipboard control, and the mail draft handoff without sending an email. Confirm the public build can be served as static files and contains no editor data endpoints.</textarea>
+    </div>
+    <button type="button" id="copy-rebuild-prompt">Copy rebuild prompt</button>
+    <output id="rebuild-copy-status" role="status"></output>
+  </section>
+</main>
+<script>
+const form = document.querySelector('form');
+const section = document.querySelector('#section');
+const entry = document.querySelector('#entry');
+const fields = document.querySelector('fieldset');
+const remove = document.querySelector('#remove');
+const retry = document.querySelector('#retry');
+const message = document.querySelector('output');
+const promptField = document.querySelector('#rebuild-prompt');
+const promptTemplate = promptField.value;
+const copyStatus = document.querySelector('#rebuild-copy-status');
+let state;
+
+function refreshPrompt() {
+  promptField.value = promptTemplate + '\n\nPortfolio JSON\n' + JSON.stringify(state.data, null, 2);
+}
+
+document.querySelector('#copy-rebuild-prompt').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(promptField.value);
+    copyStatus.textContent = 'Prompt copied.';
+  } catch {
+    promptField.focus();
+    promptField.select();
+    copyStatus.textContent = 'Prompt selected. Use your keyboard to copy it.';
+  }
+};
+
+function field(parent, name, label, value = '', limit = 160, required = false, multiline = false) {
+  const wrapper = document.createElement('label');
+  wrapper.textContent = label;
+  const input = document.createElement(multiline ? 'textarea' : 'input');
+  Object.assign(input, { name, value, maxLength:limit, required });
+  wrapper.append(input);
+  parent.append(wrapper);
+  return input;
+}
+
+function grid(parent = fields) {
+  const row = document.createElement('div');
+  row.className = 'grid';
+  parent.append(row);
+  return row;
+}
+
+function linkFields(parent, name, label, link) {
+  const wrapper = document.createElement('label');
+  wrapper.className = 'choice';
+  const toggle = document.createElement('input');
+  toggle.type = 'checkbox';
+  toggle.checked = Boolean(link);
+  wrapper.append(toggle, 'Include ' + label);
+  parent.append(wrapper);
+  const row = grid(parent);
+  field(row, name + 'Label', 'Link text', link?.label ?? label, 60, true);
+  const url = field(row, name + 'Url', 'URL', link?.href, 2048, true);
+  url.type = 'url';
+  url.placeholder = 'https://';
+  function sync() {
+    row.hidden = !toggle.checked;
+    for (const input of row.querySelectorAll('input')) input.disabled = row.hidden;
+  }
+  toggle.onchange = sync;
+  sync();
+}
+
+function renderFields() {
+  const type = section.value;
+  const list = state.data[type];
+  const item = list[Number(entry.value)];
+  remove.hidden = type === 'profile' || !item || (list.length < 2 && type !== 'honors');
+  fields.replaceChildren();
+  message.textContent = '';
+  if (type === 'profile') {
+    field(fields, 'name', 'Heading', list.name, 100, true);
+    field(fields, 'summary', 'Introduction', list.summary, 1500, true, true);
+  } else if (['toolkit', 'honors', 'portfolioFacts'].includes(type)) {
+    const labels = { toolkit: 'Technology', honors: 'Honor', portfolioFacts: 'Fact' };
+    field(fields, 'text', labels[type], item, 1500, true);
+    if (type === 'portfolioFacts') {
+      const note = document.createElement('p');
+      note.textContent = 'These snippets appear when a visitor presses the question bar’s arrow with an empty field.';
+      fields.append(note);
+    }
+  } else if (type === 'contacts') {
+    field(fields, 'label', 'Link text', item?.label, 60, true);
+    field(fields, 'href', 'Web address, email, or phone', item?.href.replace(/^(mailto|tel):/, ''), 2048, true);
+  } else {
+    field(fields, 'title', 'Heading', item?.title, 160, true);
+    const role = grid();
+    field(role, 'role', 'Role', item?.role);
+    field(role, 'organization', 'Organization or subtitle', item?.organization);
+    const dates = grid();
+    field(dates, 'date', 'Dates', item?.date).placeholder = 'Jan 2026 – Present';
+    field(dates, 'location', 'Location', item?.location);
+    const bullets = item?.details?.map(detail => '• ' + detail).join('\n');
+    const description = [item?.summary, bullets].filter(Boolean).join('\n\n');
+    field(fields, 'description', 'Description', description, 8000, true, true)
+      .placeholder = 'Start each bullet with • or - followed by a space.';
+    const links = item?.links ?? [];
+    const linkGroup = document.createElement('section');
+    const linkHeading = document.createElement('h2');
+    linkHeading.textContent = 'Optional links';
+    linkGroup.className = 'links';
+    linkGroup.append(linkHeading);
+    fields.append(linkGroup);
+    for (const name of ['github','devpost','other']) {
+      linkFields(linkGroup, name, {github:'GitHub',devpost:'Devpost',other:'Website'}[name],
+        links.find(link => (link.kind ?? (link.href.includes('github.com/') ? 'github' : 'other')) === name));
+    }
+  }
+}
+
+function render(index = -1) {
+  const list = state.data[section.value];
+  entry.parentElement.hidden = !Array.isArray(list);
+  entry.replaceChildren(new Option('New entry', '-1'));
+  if (Array.isArray(list)) list.forEach((item, i) => entry.add(new Option(item.title ?? item.label ?? item, i)));
+  entry.value = String(index);
+  renderFields();
+}
+
+async function save(action) {
+  const type = section.value;
+  const index = Number(entry.value);
+  const values = Object.fromEntries(new FormData(form));
+  let value = values;
+  if ('text' in values) value = values.text;
+  if (type === 'contacts' && values.href.includes('@') && !values.href.includes(':')) values.href = 'mailto:' + values.href.trim();
+  if (type === 'contacts' && /^\+?[\d(). -]+$/.test(values.href.trim())) values.href = 'tel:' + values.href.replace(/[^+\d]/g, '');
+  if ('title' in values) {
+    value.links = ['github','devpost','other'].filter(key => values[key+'Url']).map(kind => ({
+      kind, label:values[kind+'Label'], href:values[kind+'Url']
+    }));
+  }
+  form.inert = true;
+  message.textContent = 'Updating portfolio…';
+  try {
+    const response = await fetch('/portfolio', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({version:state.version, section:type, index, action, value})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Save failed.');
+    state = result;
+    refreshPrompt();
+    const selected = action === 'delete' || type === 'profile' ? -1 :
+      index === -1 && action === 'save' ? state.data[type].length - 1 : index;
+    render(selected);
+    retry.hidden = result.built;
+    message.textContent = result.built ? 'Saved. Refresh the portfolio to see the changes.' : 'Saved, but the build failed. Check the terminal and retry.';
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    form.inert = false;
+  }
+}
+section.onchange = () => render();
+entry.onchange = renderFields;
+form.onsubmit = event => { event.preventDefault(); save('save'); };
+remove.onclick = () => { if (confirm('Delete this entry from the portfolio?')) save('delete'); };
+retry.onclick = () => save('rebuild');
+fetch('/portfolio').then(response => response.json()).then(result => {
+  state = result;
+  refreshPrompt();
+  section.disabled = false;
+  form.querySelector('button[type=submit]').disabled = false;
+  render();
+}).catch(() => { message.textContent = 'Could not load the portfolio. Restart the editor and reload.'; });
+</script>
+</html>

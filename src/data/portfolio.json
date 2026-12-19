@@ -1,0 +1,170 @@
+{
+  "profile": {
+    "name": "Sohit Patro",
+    "summary": "I’m curious about what AI can do and how computers work. I like learning by building things and testing ideas."
+  },
+  "portfolioFacts": [
+    "Built a 2-level ball maze game in Unity.",
+    "Hosted a hackathon with 60 participants",
+    "Relevant Coursework: Data Structures and Algorithms, Linear Algebra, Discrete Math"
+  ],
+  "contacts": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/sohitpatro123"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/sohit-patro/"
+    },
+    {
+      "label": "Devpost",
+      "href": "https://devpost.com/sohitpatro25"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:sohitpatro123@gmail.com"
+    }
+  ],
+  "toolkit": [
+    "Python",
+    "Java",
+    "C",
+    "C++",
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "MATLAB",
+    "SQL",
+    "R",
+    "Django",
+    "Twilio",
+    "JUnit",
+    "Unity",
+    "pandas",
+    "dplyr",
+    "scikit-learn",
+    "Matplotlib",
+    "VS Code",
+    "Eclipse",
+    "IntelliJ",
+    "Visual Studio",
+    "Onshape",
+    "Excel",
+    "Claude",
+    "Codex",
+    "Grok",
+    "Grok Bot",
+    "ChatGPT",
+    "Git/GitHub",
+    "CI/CD"
+  ],
+  "education": [
+    {
+      "id": "georgia-tech",
+      "title": "Georgia Institute of Technology",
+      "organization": "Computer Science · JMHP Honors Program",
+      "location": "Atlanta, GA",
+      "date": "Expected May 2028",
+      "summary": "I study computer science in the JMHP Honors Program, with coursework in algorithms, linear algebra, and discrete math."
+    },
+    {
+      "id": "ohio-state",
+      "title": "The Ohio State University",
+      "organization": "Honors Computer Science and Engineering",
+      "location": "Columbus, OH",
+      "date": "Aug 2025 – Aug 2026",
+      "summary": "At Ohio State, I competed in ICPC, helped develop a hackathon site for OHI/O, and did full-stack development with Code4Community."
+    }
+  ],
+  "experience": [
+    {
+      "id": "housing",
+      "title": "Undergraduate Researcher (Data Science)",
+      "location": "Columbus, OH",
+      "date": "Jan. 2026 – May 2026",
+      "details": [
+        "Analyzed post-disaster residential mobility of manufactured-housing residents after Hurricane Michael, cleaning and analyzing datasets of up to 10M rows × 65 columns in R.",
+        "Built a reproducible R (dplyr) cleaning pipeline that filtered a statewide Florida consumer file by 2010 Census county code to the 12 hurricane-impacted counties, standardized FIPS codes, merged county names, removed duplicates and empty columns, yielding 400,000+ clean household records.",
+        "Developed automated scripts to join 2018 and 2019 records based on household ID for 51 state files (50 states + DC), reducing each table to key fields to detect movement between tracts, counties, and states for migration-rate and destination analysis."
+      ],
+      "hideIcon": true,
+      "organization": "Department of Civil Engineering, OSU",
+      "summary": ""
+    },
+    {
+      "id": "robot",
+      "title": "Undergraduate Researcher (AI / Machine Learning)",
+      "location": "Columbus, OH",
+      "date": "Jan. 2026 – May 2026",
+      "details": [
+        "Collaborated with a team on reinforcement learning for Snake soft robots, running physics simulations in the dismech-python simulator.",
+        "Debugged simulator and environment errors in Python to keep simulation runs working for the RL experiments."
+      ],
+      "hideIcon": true,
+      "links": [
+        {
+          "label": "Simulator on GitHub",
+          "href": "https://github.com/sohitpatro123/RL_attempt1"
+        }
+      ],
+      "organization": "Department of Electrical and Computer Engineering, OSU",
+      "summary": ""
+    },
+    {
+      "id": "hackathon",
+      "title": "Hackathon Host and Organizer",
+      "organization": "Devpost",
+      "location": "Online",
+      "date": "Feb. 2025 – Mar. 2025",
+      "summary": "",
+      "details": [
+        "Hosted a hackathon with 60 participants",
+        "Planned the event logistics such as the hackathon challenge, rules, and timeline"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "memo",
+      "title": "Suicide Prevention Chatbot",
+      "organization": "HTML, CSS, JavaScript, Django, Twilio",
+      "date": "Sept. 2024",
+      "details": [
+        "Co-developed memo, a full-stack voice-based AI companion for suicide prevention, with a team of 4. Used a Django web app that records speech, transcribes it, generates responses, and replies in audio via text-to-speech using OpenAI Whisper and GPT-4.",
+        "Integrated the Twilio API to place automatic phone calls with a personalized message to an emergency contact when the user’s voice or words indicate risk of self-harm; built a mobile-responsive HTML/CSS/JavaScript front end."
+      ],
+      "hideIcon": true,
+      "links": [
+        {
+          "label": "Memo on GitHub",
+          "href": "https://github.com/Dust-Man/memo",
+          "kind": "github"
+        }
+      ],
+      "summary": ""
+    },
+    {
+      "id": "heart-risk",
+      "title": "Heart Disease Risk Assessor",
+      "organization": "Python, pandas, scikit-learn",
+      "date": "Dec. 2025",
+      "summary": "",
+      "details": [
+        "Trained an ML model to predict heart disease risk in Python (pandas, scikit-learn) using the random forest algorithm, reaching 97.087% accuracy on the test set.",
+        "Used a reproducible 90/10 train-test split and evaluated with a confusion matrix, obtaining a Type II error rate of 2.91%."
+      ]
+    },
+    {
+      "id": "other-projects",
+      "title": "Other Projects",
+      "summary": "",
+      "details": [
+        "Programmed a Mastermind game in Python with an emoji-based interface instead of a GUI, so it runs in any IDE with no extra dependencies.",
+        "Designed and coded volunteering and sustainability websites featuring a badge system and a chatbot, respectively.",
+        "Built a 2-level ball maze game in Unity."
+      ]
+    }
+  ],
+  "honors": []
+}

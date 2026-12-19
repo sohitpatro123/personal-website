@@ -1,0 +1,260 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '../styles/site.css';
+import { contacts, honors, metadataFor, profile, sections, toolkit } from '../data/portfolio';
+
+const emailContact = contacts.find(contact => contact.href.startsWith('mailto:'));
+
+const photos = [
+  { id: 'skyline', label: 'Jackson Street Bridge', file: 'jackson-street-bridge.jpg', alt: 'Downtown Atlanta beyond the Jackson Street Bridge', author: 'Shawn M. Kent', source: 'https://commons.wikimedia.org/wiki/File:Atlanta,_Georgia_Skyline.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  { id: 'park', label: 'Piedmont Park', file: 'piedmont-park.jpg', alt: 'The meadow and Atlanta skyline at Piedmont Park', author: 'Goingstuckey', source: 'https://commons.wikimedia.org/wiki/File:Piedmont-park-the-meadow.jpg', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' },
+  { id: 'midtown', label: 'Midtown at dusk', file: 'midtown-at-dusk.jpg', alt: 'The Midtown Atlanta skyline at dusk', author: 'woggle', source: 'https://commons.wikimedia.org/wiki/File:MidtownAtlantaSkylineDusk.jpg', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+];
+
+const stampOutline = `M0 0h6${'q4 9 8 0h12'.repeat(14)}q4 9 8 0h6
+  v6${'q-9 4 0 8v12'.repeat(10)}q-9 4 0 8v6
+  h-6${'q-4 -9 -8 0h-12'.repeat(14)}q-4 -9 -8 0h-6
+  v-6${'q9 -4 0 -8v-12'.repeat(10)}q9 -4 0 -8v-6Z`;
+
+const symbols = {
+  housing: 'M2.5 10 10 3.5l7.5 6.5M4.5 8.5v7.8h11V8.5M8 16.3v-5h4v5',
+  robot: 'M2.5 13c2-5 4.5-5 6.5-1.1 1.8 3.6 4.3 3.6 6.2-.2L17.4 7M13.8 7h3.6v3.6',
+  memo: 'M3 10h2l1.5-3 2.5 6 2.5-8 2 5H17',
+  experience: 'M3 7h14v9H3zM7 7V4h6v3m-10 4h14',
+  projects: 'M3 5h14v10H3zM3 8h14m-11 3h3',
+};
+
+const educationMarks: Record<string, string> = {
+  'georgia-tech': '/images/georgia-tech-mark.svg',
+  'ohio-state': '/images/ohio-state-mark.svg',
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Sohit Patro studies computer science at Georgia Tech and works across data research, machine learning, and software." />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-code.png" />
+    <title>Sohit Patro · Computer Science Portfolio</title>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <div class="wallpaper-reflection" aria-hidden="true"></div>
+    <svg class="hero-optics" aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+      <defs id="glass-definitions">
+        <clipPath id="photo-stamp-edge" clipPathUnits="objectBoundingBox">
+          <path d={stampOutline} transform="scale(.0033333333 .0045454545)" />
+        </clipPath>
+      </defs>
+    </svg>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site-shell">
+      <header class="site-bar">
+        <nav class="nav-glass liquid-glass" aria-label="Main navigation">
+          <a class="glass-control wordmark" href="#top" aria-label="Sohit Patro, home" data-show-portfolio>Home</a>
+          <a class="glass-control" href="#experience" data-show-portfolio>Experience</a>
+          <a class="glass-control" href="#projects" data-show-portfolio>Projects</a>
+          <a class="glass-control" href="#contact">Contact</a>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="hero" id="top" aria-labelledby="hero-name">
+          <div class="hero-feature">
+            <div class="hero-card liquid-glass" data-component="hero-introduction">
+              <h1 id="hero-name">{profile.name}</h1>
+              <p class="hero-summary">{profile.summary}</p>
+              <a class="glass-control primary-link" href="#experience" data-show-portfolio>Explore my work</a>
+            </div>
+          </div>
+          <aside class="hero-gallery" aria-labelledby="gallery-title">
+            <h2 id="gallery-title">Atlanta, Georgia</h2>
+            <div class="stamp-grid">
+              {photos.map((photo, index) => (
+                <button class="photo-stamp" type="button" data-photo-value={photo.id} data-photo-label={photo.label} aria-label={`Bring the ${photo.label} stamp forward`} aria-pressed={index === 0 ? 'true' : 'false'} disabled>
+                  <span class="stamp-paper">
+                    <img src={`/images/${photo.file}`} alt={photo.alt} width="300" height="180" decoding="async" />
+                    <span class="stamp-label">{photo.label}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p class="sr-only" id="photo-caption" aria-live="polite">{photos[0].label}</p>
+            <details class="photo-credits"><summary>Photo credits</summary><ul>{photos.map((photo) => <li><a href={photo.source}>{photo.label}</a> by {photo.author}, <a href={photo.licenseUrl}>{photo.license}</a></li>)}</ul></details>
+          </aside>
+        </section>
+
+        <div class="content-layout">
+          <span id="resume" class="sr-only" aria-hidden="true"></span>
+          <section id="experience-view" aria-labelledby="experience-heading">
+            <h2 class="sr-only" id="experience-heading" tabindex="-1">Experience</h2>
+            {sections.map((section) => {
+              const carousel = section.id === 'experience' || section.id === 'projects';
+              const itemName = section.id === 'projects' ? 'project' : 'experience';
+              const trackId = carousel ? `${section.id}-track` : undefined;
+              return (
+              <section class="resume-section" id={section.id} aria-labelledby={`${section.id}-title`} data-carousel={carousel ? '' : undefined}>
+                <div class="section-header">
+                  <h3 class="section-title" id={`${section.id}-title`}>{section.title}</h3>
+                  {carousel && (
+                    <div class="carousel-actions" data-carousel-actions hidden>
+                      <button class="carousel-arrow" type="button" data-carousel-step="-1" aria-label={`Previous ${itemName}`} aria-controls={trackId} aria-disabled="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+                      </button>
+                      <button class="carousel-arrow" type="button" data-carousel-step="1" aria-label={`Next ${itemName}`} aria-controls={trackId}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <ul class={carousel ? 'carousel-track' : 'entry-list'} id={trackId} tabindex={carousel ? '0' : undefined} aria-label={carousel ? `${section.title} carousel, scroll horizontally` : undefined}>
+                  {section.entries.map((entry) => {
+                    const symbol = symbols[entry.model ?? (section.id as keyof typeof symbols)] ?? symbols.projects;
+                    const educationMark = educationMarks[entry.id];
+                    const metadata = metadataFor(entry);
+                    return (
+                      <li class:list={['entry', 'liquid-glass', { 'has-model': entry.model }]} id={entry.id}>
+                        {educationMark ? (
+                          <img class="entry-icon education-mark" src={educationMark} alt="" width="38" height="38" decoding="async" />
+                        ) : entry.model ? (
+                          <button class="entry-icon model-trigger requires-js" type="button" aria-label={`Preview 3D model for ${entry.title}`} data-model={entry.model} aria-expanded="false" aria-controls={`${entry.id}-preview`}>
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={symbol}/></svg>
+                          </button>
+                        ) : !entry.hideIcon && (
+                          <span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={symbol}/></svg></span>
+                        )}
+                        <div class="entry-copy">
+                          <h4>{entry.title}</h4>
+                          {metadata && <p class="entry-meta">{metadata}</p>}
+                          {(entry.location || entry.date) && (
+                            <p class="entry-context">
+                              {entry.location && <span class="entry-location">{entry.location}</span>}
+                              {entry.date && <span class="entry-date">{entry.date}</span>}
+                            </p>
+                          )}
+                          {entry.summary && <p class="entry-summary">{entry.summary}</p>}
+                          {entry.details?.length && <ul class="entry-description">{entry.details.map(detail => <li>{detail}</li>)}</ul>}
+                          {entry.links?.map((link) => <a class="entry-link" href={link.href}>{link.label}</a>)}
+                        </div>
+                        {entry.model && (
+                          <div class="model-preview liquid-glass" id={`${entry.id}-preview`} hidden>
+                            <div data-model-canvas></div>
+                            <span class="model-fallback" role="img" aria-label={`${entry.title} illustration`}>
+                              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={symbol}/></svg>
+                            </span>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+              );
+            })}
+            {honors.length > 0 && (
+              <section class="resume-section" id="honors" aria-labelledby="honors-title">
+                <div class="section-header"><h3 class="section-title" id="honors-title">Honors</h3></div>
+                <ul class="entry-description">{honors.map(honor => <li>{honor}</li>)}</ul>
+              </section>
+            )}
+            <section class="resume-section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
+              <div class="section-header"><h3 class="section-title" id="toolkit-title">Tech Stack</h3></div>
+              <p class="stack-intro">Languages, frameworks, and tools I use for research and software development.</p>
+              <ul class="toolkit-list">{toolkit.map(tool => <li>{tool}</li>)}</ul>
+            </section>
+          </section>
+
+          <section id="answer-view" aria-labelledby="answer-title" hidden>
+            <button type="button" id="reset-answer" class="text-button">Back to Experience</button>
+            <h2 id="answer-title" tabindex="-1"></h2>
+            <p id="answer-intro"></p>
+            <div id="answer-results"></div>
+          </section>
+
+        </div>
+      </main>
+
+      <footer class="site-footer" id="contact">
+        <div class="email-composer liquid-glass">
+        {emailContact && (
+          <form class="requires-js" id="email-form" aria-label="Compose an email" action={emailContact.href} novalidate>
+            <div class="email-row">
+              <span class="email-label">To</span>
+              <a data-email-recipient href={emailContact.href}>{emailContact.href.slice('mailto:'.length)}</a>
+              <button type="button" class="email-copy" data-copy-email aria-label="Copy email address" title="Copy email address">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+              </button>
+            </div>
+            <label class="email-row">
+              <span class="email-label">Subject</span>
+              <input name="subject" type="text" maxlength="160" />
+            </label>
+            <label class="email-row email-message">
+              <span class="email-label">Message</span>
+              <textarea name="body" rows="5" aria-describedby="email-message-error" required></textarea>
+            </label>
+            <p class="email-error" id="email-message-error" role="alert" hidden></p>
+            <div class="email-actions">
+              <button type="submit" class="email-send" aria-label="Send email" title="Send email">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+                </svg>
+              </button>
+              <span data-email-status role="status"></span>
+            </div>
+          </form>
+        )}
+        <section class="contact-band" aria-labelledby="contact-title">
+          <h2 id="contact-title">Get in touch</h2>
+          <ul class="contact-links">{contacts.map((contact) => <li><a href={contact.href}>{contact.label}</a></li>)}</ul>
+        </section>
+        </div>
+        <section id="ask" class="composer requires-js" aria-label="Ask about my work" data-component="question-composer">
+          <form id="question-form" class="question-form liquid-glass">
+            <label class="sr-only" for="question-input">Ask about my work</label>
+            <p class="sr-only" id="question-fact" aria-live="polite"></p>
+            <input id="question-input" name="question" type="text" maxlength="300" placeholder="Ask me about my work" aria-describedby="question-fact" autocomplete="off" enterkeyhint="send" />
+            <button class="send-question" type="submit" aria-label="Show another fact">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+            </button>
+          </form>
+        </section>
+        <p class="site-copyright">© <span id="copyright-year">{new Date().getFullYear()}</span> Sohit Patro. All rights reserved.</p>
+      </footer>
+    </div>
+    {import.meta.env.DEV && <div id="portfolio-review-toolbar"></div>}
+  </body>
+</html>
+
+<script>
+  import '../scripts/composer';
+  import '../scripts/glass-optics';
+  import '../scripts/models';
+  import '../scripts/carousel';
+  import '../scripts/settings';
+  import '../scripts/contact';
+
+  const copyrightYear = document.getElementById('copyright-year');
+  window.addEventListener('pageshow', () => {
+    if (copyrightYear) copyrightYear.textContent = String(new Date().getFullYear());
+  });
+
+  if (import.meta.env.DEV && !window.matchMedia('(pointer: coarse)').matches) {
+    const host = document.querySelector('#portfolio-review-toolbar');
+    if (host instanceof HTMLElement) {
+      Promise.all([import('agentation'), import('react'), import('react-dom/client')])
+        .then(([{ Agentation }, { createElement }, { createRoot }]) => {
+          createRoot(host).render(createElement(Agentation));
+        })
+        .catch((error: unknown) => console.error('Agentation preview could not start.', error));
+    }
+  }
+</script>
