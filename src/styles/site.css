@@ -131,7 +131,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   box-shadow: var(--nav-control-rim, none);
   justify-content: center;
   min-height: 2.95rem;
-  padding-inline: 1.55rem;
+  padding-inline: 1.12rem;
 }
 .nav-icon {
   display: none;
