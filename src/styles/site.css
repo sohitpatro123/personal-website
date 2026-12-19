@@ -335,7 +335,15 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   color: #d1d6e2;
 }
 
-.text-button { min-height: 2.48rem; padding: .34rem .84rem; }
+.text-button {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.48rem;
+  padding: .34rem .84rem;
+}
+.text-button svg { width: 1em; height: 1em; flex-shrink: 0; }
 #answer-title { margin-block: .7rem .85rem; font-size: clamp(2.65rem, 6vw, 5.35rem); line-height: .92; letter-spacing: -.065em; font-weight: 770; }
 #answer-title:focus { outline: none; }
 #answer-intro { max-width: 43rem; white-space: pre-line; }
