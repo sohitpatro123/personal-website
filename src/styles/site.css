@@ -277,6 +277,12 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   object-fit: contain;
 }
 #ohio-state .education-mark { width: 2.45rem; height: 2.45rem; margin-top: -.05rem; }
+@media (hover: hover) {
+  .education-mark:hover { scale: 1.12; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .education-mark { transition: scale 150ms ease-out; }
+}
 #georgia-tech { padding: clamp(1.8rem, 3.6vw, 3.25rem); }
 #georgia-tech h4 { font-size: clamp(1.25rem, 2vw, 1.65rem); }
 @media (min-width: 53.01rem) {
