@@ -192,13 +192,15 @@ const answerView = document.querySelector<HTMLElement>('#answer-view');
 const answerTitle = document.querySelector<HTMLElement>('#answer-title');
 const answerIntro = document.querySelector<HTMLElement>('#answer-intro');
 const answerResults = document.querySelector<HTMLElement>('#answer-results');
+const questionHome = document.getElementById('question-home');
+const composer = document.getElementById('ask');
 const form = document.querySelector<HTMLFormElement>('#question-form');
 const input = document.querySelector<HTMLInputElement>('#question-input');
 const fact = document.querySelector<HTMLElement>('#question-fact');
 const send = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 const reset = document.querySelector<HTMLButtonElement>('#reset-answer');
 
-if (experienceView && answerView && answerTitle && answerIntro && answerResults && form && input && fact && send && reset) {
+if (experienceView && answerView && answerTitle && answerIntro && answerResults && questionHome && composer && form && input && fact && send && reset) {
   const showFact = (previous?: string) => {
     const choices = portfolioFacts.filter((candidate) => candidate !== previous);
     const next = choices[Math.floor(Math.random() * choices.length)];
@@ -231,6 +233,7 @@ if (experienceView && answerView && answerTitle && answerIntro && answerResults 
     answerIntro.textContent = answer.intro;
     answerIntro.hidden = !answer.intro;
     answerResults.replaceChildren(...answer.cards);
+    if (composer.parentElement !== answerView) answerView.append(composer);
     experienceView.hidden = true;
     answerView.hidden = false;
     input.value = '';
@@ -259,6 +262,7 @@ if (experienceView && answerView && answerTitle && answerIntro && answerResults 
   });
 
   document.addEventListener('show-portfolio', () => {
+    if (composer.parentElement !== questionHome) questionHome.append(composer);
     answerView.hidden = true;
     experienceView.hidden = false;
   });

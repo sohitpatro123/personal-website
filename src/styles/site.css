@@ -8,7 +8,7 @@
   --text: #fff;
   --focus: #315b97;
   --hairline: rgb(41 65 102 / .24);
-  --glass-opacity-scale: calc(10 / 60);
+  --glass-opacity-scale: calc(14 / 60);
   --glass-fill: rgb(248 251 255 / calc(.58 * var(--glass-opacity-scale)));
   --panel-fill: rgb(248 251 255 / calc(.60 * var(--glass-opacity-scale)));
   --panel-focus-fill: rgb(249 252 255 / calc(.69 * var(--glass-opacity-scale)));
@@ -338,6 +338,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .text-button {
   display: inline-flex;
   justify-self: start;
+  width: fit-content;
   align-items: center;
   gap: .4rem;
   min-height: 2.48rem;
@@ -349,6 +350,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 #answer-intro { max-width: 43rem; white-space: pre-line; }
 .section-title, #answer-title, #answer-intro, .toolkit-list, .photo-credits ul { text-shadow: 0 1px 2px var(--page), 0 0 .55em var(--page); }
 #answer-results { display: grid; gap: .65rem; margin-top: 1.25rem; }
+#answer-view .composer { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .answer-card > p { white-space: pre-line; }
 .site-footer {
   position: relative;

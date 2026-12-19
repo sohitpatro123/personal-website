@@ -220,6 +220,7 @@ const educationMarks: Record<string, string> = {
           <ul class="contact-links">{contacts.map((contact) => <li><a href={contact.href}>{contact.label}</a></li>)}</ul>
         </section>
         </div>
+        <div id="question-home">
         <section id="ask" class="composer requires-js" aria-label="Ask about my work" data-component="question-composer">
           <form id="question-form" class="question-form liquid-glass">
             <label class="sr-only" for="question-input">Ask about my work</label>
@@ -230,6 +231,7 @@ const educationMarks: Record<string, string> = {
             </button>
           </form>
         </section>
+        </div>
         <p class="site-copyright">© <span id="copyright-year">{new Date().getFullYear()}</span> Sohit Patro. All rights reserved.</p>
       </footer>
     </div>

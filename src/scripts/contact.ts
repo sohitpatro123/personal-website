@@ -11,29 +11,28 @@ async function launchPlane(button: HTMLButtonElement) {
   const icon = button.querySelector('svg');
   if (!icon || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const { left, top } = icon.getBoundingClientRect();
+  const { left, top, width, height } = icon.getBoundingClientRect();
+  const startX = left + width / 2;
+  const startY = top + height / 2;
   const plane = icon.cloneNode(true) as SVGElement;
   plane.classList.add('email-flight');
   document.body.append(plane);
   const radius = Math.min(window.innerWidth * .12, window.innerHeight * .17, 84);
   const centerX = Math.min(window.innerWidth * .66, window.innerWidth - radius - 35);
-  const centerY = Math.max(radius + 32, Math.min(top - radius, window.innerHeight - radius - 35));
-  const loop: Keyframe[] = Array.from({ length: 25 }, (_, point) => {
-    const progress = point / 24;
-    const angle = Math.PI / 2 - progress * 2 * Math.PI;
-    const x = centerX + Math.cos(angle) * radius;
-    const y = centerY + Math.sin(angle) * radius;
-    return {
-      transform: `translate(${x}px, ${y}px) rotate(${45 - progress * 360}deg)`,
-      offset: .25 + progress * .53,
-      opacity: 1,
-    };
-  });
+  const centerY = Math.max(radius + 32, Math.min(startY - radius, window.innerHeight - radius - 35));
+  const loopBottom = centerY + radius;
+  const loopTop = centerY - radius;
+  const approach = `C ${startX + radius * .65} ${startY - radius * .65} ${centerX - radius * .7} ${loopBottom} ${centerX} ${loopBottom}`;
+  const loop = `A ${radius} ${radius} 0 0 0 ${centerX} ${loopTop} A ${radius} ${radius} 0 0 0 ${centerX} ${loopBottom}`;
+  const exit = `C ${centerX + radius} ${loopBottom} ${window.innerWidth - 15} 65 ${window.innerWidth + 40} -35`;
+  plane.style.offsetPath = `path("M ${startX} ${startY} ${approach} ${loop} ${exit}")`;
+  plane.style.offsetRotate = 'auto 45deg';
+  plane.style.offsetAnchor = 'center';
   try {
     await plane.animate([
-      { transform: `translate(${left}px, ${top}px)`, opacity: 1 },
-      ...loop,
-      { transform: `translate(${window.innerWidth + 40}px, -35px) rotate(-360deg) scale(.8)`, opacity: 0 },
+      { offsetDistance: '0%', opacity: 1 },
+      { offsetDistance: '82%', opacity: 1, offset: .82 },
+      { offsetDistance: '100%', opacity: 0 },
     ], { duration: 1050, easing: 'ease-in-out' }).finished;
   } finally {
     plane.remove();
