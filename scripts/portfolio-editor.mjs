@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
@@ -9,8 +9,18 @@ const host = `127.0.0.1:${port}`;
 const origin = `http://${host}`;
 const workspace = new URL('../', import.meta.url);
 const dataFile = new URL('src/data/portfolio.json', workspace);
+const buildMarker = new URL('.astro/portfolio-last-build', workspace);
 const bodyLimit = 96_000;
 let updating = false;
+
+async function lastBuiltAt() {
+  try {
+    return (await stat(buildMarker)).mtime.toISOString();
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
 
 async function savePortfolio(data) {
   const temporaryFile = new URL(`src/data/.portfolio-${randomUUID()}.tmp`, workspace);
@@ -137,7 +147,7 @@ const server = createServer(async (request, response) => {
   if (request.url !== '/portfolio') return send(404, {});
   try {
     if (request.method === 'GET') {
-      return send(200, { version, data: JSON.parse(await readFile(dataFile, 'utf8')) });
+      return send(200, { version, data: JSON.parse(await readFile(dataFile, 'utf8')), lastBuiltAt: await lastBuiltAt() });
     }
     if (request.method !== 'POST' || request.headers.origin !== origin ||
         request.headers['content-type'] !== 'application/json') return send(403, {});
@@ -158,7 +168,7 @@ const server = createServer(async (request, response) => {
         version = randomUUID();
       }
       const built = await buildPortfolio();
-      send(200, { version, data, built });
+      send(200, { version, data, built, lastBuiltAt: await lastBuiltAt() });
     } finally {
       updating = false;
     }

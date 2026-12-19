@@ -19,6 +19,8 @@
   main { max-width: 58rem; margin: auto; padding: clamp(1rem,4vw,3rem) 1.2rem }
   header,footer,.choice { display:flex; align-items:center; gap:.8rem; flex-wrap:wrap }
   header { justify-content: space-between; margin-bottom: 1.5rem }
+  .last-updated { color: #bdbdbd; font-size: .86rem; margin: .25rem 0 0 }
+  .last-updated time { color: #eee; font-variant-numeric: tabular-nums }
   header a { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; padding: .5rem .85rem; border-radius: var(--field-radius); border: 1px solid var(--field-border) }
   header a:hover { background: #262626 }
   header a img { display: block; width: 1.45rem; height: 1.45rem }
@@ -111,7 +113,13 @@
   @media(max-width:32rem) { .grid { grid-template-columns:1fr } }
 </style>
 <main>
-  <header><h1>Portfolio editor</h1><a href="http://127.0.0.1:4321/" target="_blank" rel="noopener">View portfolio <img src="/favicon-code.png" alt="" width="24" height="24"></a></header>
+  <header>
+    <div>
+      <h1>Portfolio editor</h1>
+      <p class="last-updated">Website last updated · <time id="last-built" hidden></time><span id="last-built-unavailable">Checking…</span></p>
+    </div>
+    <a href="http://127.0.0.1:4321/" target="_blank" rel="noopener">View portfolio <img src="/favicon-code.png" alt="" width="24" height="24"></a>
+  </header>
   <form>
     <div class="grid editor-selection">
       <label>Section<select id="section" disabled>
@@ -151,7 +159,7 @@ Contact and question composer
 Inside a single glass contact panel, build an email form with spatro30@gatech.edu as the recipient, an icon-only copy button, Subject and Message inputs, the icon-only paper-plane Send control, a Get in touch heading and links for GitHub, LinkedIn, Devpost and Email. Use the same email address for the Email link and portfolio answers. Fit the address link to its text. Use regular weight by default and bold it only on text hover, press, or visible keyboard focus, with no underline. Use regular weight for the links below Get in touch. Replace the copy icon briefly with a checkmark after a successful copy, without a visible success message. Leave the phone number out of Get in touch. Use a thin focus underline for the fields and show an inline gray message for an empty message. On a valid submission, fly the plane through a loop with its tip pointing along the path, then open the visitor’s mail app with a properly encoded draft. Skip the animation when reduced motion is requested. Place the separate question composer under the contact panel with small, regular-weight gray text and the default prompt “Ask me about my work”. Answer locally from the portfolio JSON, using accurate matching and a clear fallback for unsupported questions. Render its suggestion line in regular weight. Move the same question composer directly below the results while they are open. Use a compact Back button with a left arrow and a regular-weight label. Restore the composer under the contact panel when returning to the portfolio. Center a small copyright line at the bottom with the current year.
 
 Local editor
-Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing and deleting entries. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location and validated links when applicable. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. Show save and build outcomes with a retry option. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
+Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing and deleting entries. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location and validated links when applicable. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. Show save and build outcomes with a retry option. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the local UTC offset. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
 
 Verification and delivery
 Style the editor in black, white, and neutral grays, with the supplied icon retaining its original colors. Match the Section and Entry dropdowns and their menus to the textboxes in fill, border and corner radius. Keep the chevrons integrated and preserve native keyboard navigation and visible focus states. Place the squircle icon beside View portfolio in its button. Use a rounded outer frame for the rebuild prompt with the scrollbar inset so it cannot cover the corners. Composer facts are optional snippets that cycle through the question field’s placeholder when a visitor presses the arrow with an empty field. Keep “Ask me about my work” as the initial placeholder and use the portfolio content to answer submitted questions.
@@ -173,7 +181,25 @@ const message = document.querySelector('output');
 const promptField = document.querySelector('#rebuild-prompt');
 const promptTemplate = promptField.value;
 const copyStatus = document.querySelector('#rebuild-copy-status');
+const lastBuilt = document.querySelector('#last-built');
+const lastBuiltUnavailable = document.querySelector('#last-built-unavailable');
+const buildTimeFormat = new Intl.DateTimeFormat(navigator.language, {
+  year: 'numeric', month: 'short', day: 'numeric',
+  hour: 'numeric', minute: '2-digit', second: '2-digit',
+  fractionalSecondDigits: 3, timeZoneName: 'shortOffset',
+});
 let state;
+
+function showBuildTime(timestamp) {
+  lastBuilt.hidden = !timestamp;
+  lastBuiltUnavailable.hidden = Boolean(timestamp);
+  if (timestamp) {
+    lastBuilt.dateTime = timestamp;
+    lastBuilt.textContent = buildTimeFormat.format(new Date(timestamp));
+  } else {
+    lastBuiltUnavailable.textContent = 'No successful build recorded';
+  }
+}
 
 function refreshPrompt() {
   promptField.value = promptTemplate + '\n\nPortfolio JSON\n' + JSON.stringify(state.data, null, 2);
@@ -307,6 +333,7 @@ async function save(action) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Save failed.');
     state = result;
+    showBuildTime(result.lastBuiltAt);
     refreshPrompt();
     const selected = action === 'delete' || type === 'profile' ? -1 :
       index === -1 && action === 'save' ? state.data[type].length - 1 : index;
@@ -326,10 +353,14 @@ remove.onclick = () => { if (confirm('Delete this entry from the portfolio?')) s
 retry.onclick = () => save('rebuild');
 fetch('/portfolio').then(response => response.json()).then(result => {
   state = result;
+  showBuildTime(result.lastBuiltAt);
   refreshPrompt();
   section.disabled = false;
   form.querySelector('button[type=submit]').disabled = false;
   render();
-}).catch(() => { message.textContent = 'Could not load the portfolio. Restart the editor and reload.'; });
+}).catch(() => {
+  lastBuiltUnavailable.textContent = 'Build time unavailable';
+  message.textContent = 'Could not load the portfolio. Restart the editor and reload.';
+});
 </script>
 </html>
