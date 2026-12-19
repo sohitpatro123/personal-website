@@ -526,12 +526,15 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 @media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
   .wallpaper-reflection::before {
-    --reflection-strength: .88;
     inset: 0 auto auto 0;
-    height: clamp(9rem, 40vh, 26rem);
-    border-radius: 50%;
+    width: max(3rem, 8vw);
+    height: clamp(13rem, 52vh, 34rem);
+    border-radius: 999px;
+    background: rgb(209 230 255 / .88);
+    box-shadow: none;
+    filter: blur(max(1.5rem, 4vw));
     opacity: 0;
-    transform: translate3d(var(--reflection-x, 50vw), var(--reflection-y, 50vh), 0) translateY(-50%) skewX(-8deg);
+    transform: translate3d(var(--reflection-x, 50vw), var(--reflection-y, 50vh), 0) translate(-50%, -50%) skewX(-8deg);
     transition: transform 160ms ease-out, opacity 160ms ease-out;
     animation: none;
   }
