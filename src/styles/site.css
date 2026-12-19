@@ -402,6 +402,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 #answer-title { margin-block: .7rem .85rem; font-size: clamp(2.65rem, 6vw, 5.35rem); line-height: .92; letter-spacing: -.065em; font-weight: 770; }
 #answer-title:focus { outline: none; }
 #answer-intro { max-width: 43rem; white-space: pre-line; }
+#answer-intro[data-fallback] { font-weight: 400; }
 .section-title, #answer-title, #answer-intro, .toolkit-list { text-shadow: 0 1px 2px var(--page), 0 0 .55em var(--page); }
 #answer-results { display: grid; gap: .65rem; margin-top: 1.25rem; }
 #answer-view .composer { padding-top: clamp(1.5rem, 4vw, 3rem); }

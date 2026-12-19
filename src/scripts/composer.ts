@@ -134,7 +134,7 @@ function makeContactCard(): HTMLElement {
   return article;
 }
 
-function compose(question: string): { title: string; intro: string; cards: HTMLElement[] } {
+function compose(question: string): { title: string; intro: string; cards: HTMLElement[]; isFallback?: boolean } {
   const normalized = normalize(question);
   const wantsContact = contactQuery.test(normalized);
   const namedEntry = allEntries
@@ -184,6 +184,7 @@ function compose(question: string): { title: string; intro: string; cards: HTMLE
     title: 'That isn’t covered in my portfolio',
     intro: 'Try asking about my experience, projects, tech stack, or how to reach me.',
     cards: [],
+    isFallback: true,
   };
 }
 
@@ -232,6 +233,7 @@ if (experienceView && answerView && answerTitle && answerIntro && answerResults 
     const answer = compose(question);
     answerTitle.textContent = answer.title;
     answerIntro.textContent = answer.intro;
+    answerIntro.toggleAttribute('data-fallback', answer.isFallback === true);
     answerIntro.hidden = !answer.intro;
     answerResults.replaceChildren(...answer.cards);
     if (composer.parentElement !== answerView) answerView.append(composer);
