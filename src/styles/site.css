@@ -172,15 +172,24 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   position: relative;
   display: table;
   z-index: 3;
+  isolation: isolate;
   margin: 0 0 -.65rem .45rem;
-  padding: .1rem .45rem;
-  background: #ffd4a1;
-  color: #211a2b;
+  padding: .22rem .65rem .24rem;
+  color: #342824;
   rotate: -6deg;
+  filter: drop-shadow(0 2px 2px rgb(14 8 4 / .26));
   text-shadow: none;
   font-weight: 400;
   font-size: clamp(.92rem, 1.5vw, 1.15rem);
   letter-spacing: -.03em;
+}
+.hero-gallery h2::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #f5e4c8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.16'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  clip-path: polygon(0 5%, 10% 1%, 21% 5%, 37% 0, 51% 4%, 68% 1%, 82% 5%, 98% 1%, 100% 24%, 98% 49%, 100% 74%, 98% 97%, 83% 95%, 70% 100%, 55% 96%, 42% 99%, 25% 95%, 14% 100%, 1% 95%, 2% 69%, 0 46%, 2% 25%);
 }
 .stamp-grid {
   display: grid;
