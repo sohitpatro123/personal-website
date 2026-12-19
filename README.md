@@ -19,7 +19,7 @@ In a second terminal, start the update interface:
 npm run edit
 ```
 
-The [update interface](http://127.0.0.1:4322/) is available while the editor is running. Saving there updates the portfolio data and rebuilds the preview. Its rebuild prompt includes the current portfolio content.
+The [update interface](http://127.0.0.1:4322/) is available while the editor is running. Save and publish updates the portfolio data, rebuilds the local preview, and pushes the portfolio JSON to GitHub on `origin/main`. Vercel deploys from the connected GitHub branch. The editor uses your existing Git credentials and reports local build and GitHub publishing failures separately. Use Publish saved changes to retry from the saved data. Keep unrelated commits synchronized separately. The rebuild prompt includes the current portfolio content.
 
 ## Development and deployment
 

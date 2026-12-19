@@ -136,9 +136,9 @@
     </div>
     <fieldset></fieldset>
     <footer>
-      <button type="submit" disabled>Save and rebuild</button>
+      <button type="submit" disabled>Save and publish</button>
       <button type="button" id="remove" hidden>Delete entry</button>
-      <button type="button" id="retry" hidden>Retry build</button>
+      <button type="button" id="retry" disabled>Publish saved changes</button>
     </footer>
     <output aria-live="polite"></output>
   </form>
@@ -159,7 +159,7 @@ Contact and question composer
 Inside a single glass contact panel, build an email form with spatro30@gatech.edu as the recipient, an icon-only copy button, Subject and Message inputs, the icon-only paper-plane Send control, a Get in touch heading and links for GitHub, LinkedIn, Devpost and Email. Use the same email address for the Email link and portfolio answers. Fit the address link to its text. Use regular weight by default and bold it only on text hover, press, or visible keyboard focus, with no underline. Use regular weight for the links below Get in touch. Replace the copy icon briefly with a checkmark after a successful copy, without a visible success message. Leave the phone number out of Get in touch. Use a thin focus underline for the fields and show an inline gray message for an empty message. On a valid submission, fly the plane through a loop with its tip pointing along the path, then open the visitor’s mail app with a properly encoded draft. Skip the animation when reduced motion is requested. Place the separate question composer under the contact panel with small, regular-weight gray text and the default prompt “Ask me about my work”. Answer locally from the portfolio JSON, using accurate matching and a clear fallback for unsupported questions. Render its suggestion line in regular weight. Move the same question composer directly below the results while they are open. Use a compact icon-only back button with a left arrow and the accessible name Back. Restore the composer under the contact panel when returning to the portfolio. Center a small copyright line at the bottom with the current year.
 
 Local editor
-Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing and deleting entries. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location and validated links when applicable. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. Show save and build outcomes with a retry option. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the local UTC offset. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
+Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing and deleting entries. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location and validated links when applicable. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. After a successful local build, commit only the portfolio JSON and push it to origin/main using the local Git credentials, so the connected Vercel project can deploy. Separate GitHub publish status from local build status. Provide a Publish saved changes button for retrying saved changes without saving a draft again. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the local UTC offset. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
 
 Verification and delivery
 Style the editor in black, white, and neutral grays, with the supplied icon retaining its original colors. Match the Section and Entry dropdowns and their menus to the textboxes in fill, border and corner radius. Keep the chevrons integrated and preserve native keyboard navigation and visible focus states. Place the squircle icon beside View portfolio in its button. Use a rounded outer frame for the rebuild prompt with the scrollbar inset so it cannot cover the corners. Composer facts are optional snippets that cycle through the question field’s placeholder when a visitor presses the arrow with an empty field. Keep “Ask me about my work” as the initial placeholder and use the portfolio content to answer submitted questions.
@@ -324,7 +324,7 @@ async function save(action) {
     }));
   }
   form.inert = true;
-  message.textContent = 'Updating portfolio…';
+  message.textContent = 'Building and publishing the portfolio…';
   try {
     const response = await fetch('/portfolio', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -337,9 +337,10 @@ async function save(action) {
     refreshPrompt();
     const selected = action === 'delete' || type === 'profile' ? -1 :
       index === -1 && action === 'save' ? state.data[type].length - 1 : index;
-    render(selected);
-    retry.hidden = result.built;
-    message.textContent = result.built ? 'Saved. Refresh the portfolio to see the changes.' : 'Saved, but the build failed. Check the terminal and retry.';
+    if (action !== 'rebuild') render(selected);
+    if (!result.built) message.textContent = 'Saved locally. The build failed. Check the editor terminal, then publish saved changes to retry.';
+    else if (result.publishError) message.textContent = 'Built locally. ' + result.publishError;
+    else message.textContent = 'Up to date on GitHub. Vercel deploys updates from main.';
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -357,6 +358,7 @@ fetch('/portfolio').then(response => response.json()).then(result => {
   refreshPrompt();
   section.disabled = false;
   form.querySelector('button[type=submit]').disabled = false;
+  retry.disabled = false;
   render();
 }).catch(() => {
   lastBuiltUnavailable.textContent = 'Build time unavailable';

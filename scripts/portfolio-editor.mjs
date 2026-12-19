@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { publishPortfolio } from './publish-portfolio.mjs';
 
 const port = 4322;
 const host = `127.0.0.1:${port}`;
@@ -168,7 +169,18 @@ const server = createServer(async (request, response) => {
         version = randomUUID();
       }
       const built = await buildPortfolio();
-      send(200, { version, data, built, lastBuiltAt: await lastBuiltAt() });
+      let publishError = null;
+      if (built) {
+        try {
+          await publishPortfolio(workspace, data);
+        } catch (error) {
+          console.error(error);
+          publishError = error.code || error.killed
+            ? 'Git could not publish the update. Check GitHub access and the editor terminal, then retry.'
+            : error.message;
+        }
+      }
+      send(200, { version, data, built, publishError, lastBuiltAt: await lastBuiltAt() });
     } finally {
       updating = false;
     }
