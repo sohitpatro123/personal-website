@@ -127,9 +127,23 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   border-radius: 99rem;
 }
 .site-bar .glass-control {
+  --glass-fill: transparent;
+  border-color: var(--nav-control-border, transparent);
+  box-shadow: var(--nav-control-rim, none);
   justify-content: center;
   min-height: 2.95rem;
   padding-inline: 1.12rem;
+}
+.site-bar .glass-control:is(:active, :focus-visible) {
+  --nav-control-border: var(--hairline);
+  --nav-control-rim: inset 0 1px 1px rgb(255 251 248 / .49);
+  background-color: var(--glass-hover);
+}
+@media (hover: hover) {
+  .site-bar .glass-control:hover {
+    --nav-control-border: var(--hairline);
+    --nav-control-rim: inset 0 1px 1px rgb(255 251 248 / .49);
+  }
 }
 
 .hero {
