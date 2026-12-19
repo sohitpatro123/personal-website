@@ -22,20 +22,24 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden], html:not(.js) .requires-js { display: none !important; }
-html { scroll-padding-top: 5.1rem; }
-html, .carousel-track {
+html { scroll-padding-top: 5.1rem; background: var(--page); }
+html, body, .carousel-track {
   scrollbar-width: thin;
   scrollbar-color: rgb(220 234 255 / .45) transparent;
 }
-body { isolation: isolate; margin: 0; background: var(--page); color: var(--text); font-size: 1.0625rem; line-height: 1.5; }
-body::before {
+body { isolation: isolate; margin: 0; color: var(--text); font-size: 1.0625rem; line-height: 1.5; }
+html::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
   background: var(--wallpaper-image) center bottom / cover no-repeat;
   filter: brightness(.65);
   pointer-events: none;
+}
+/* Keep the desktop scrollbar over the wallpaper painted behind its scrollport. */
+@media (pointer: fine) {
+  html { overflow: hidden; }
+  body { height: 100dvh; overflow-y: auto; scroll-padding-top: 5.1rem; }
 }
 .wallpaper-reflection { display: none; }
 body, h1, h2, h3, h4, p, ul { margin: 0; }
