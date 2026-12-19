@@ -389,6 +389,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 
 .text-button {
+  font-weight: 400;
   display: inline-flex;
   justify-self: start;
   width: fit-content;
