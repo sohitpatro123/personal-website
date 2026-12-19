@@ -48,14 +48,26 @@ if (emailForm && recipient && emailStatus && sendButton && message && messageErr
     }
   });
 
-  emailForm.querySelector('[data-copy-email]')?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(recipient.textContent?.trim() ?? '');
-      emailStatus.textContent = 'Email address copied.';
-    } catch {
-      emailStatus.textContent = 'Select the address to copy it.';
-    }
-  });
+  const copyButton = emailForm.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const copyAnnouncement = emailForm.querySelector<HTMLElement>('[data-copy-announcement]');
+
+  if (copyButton && copyAnnouncement) {
+    let resetCopyFeedback: number | undefined;
+    copyButton.addEventListener('click', async () => {
+      copyAnnouncement.textContent = '';
+      try {
+        await navigator.clipboard.writeText(recipient.textContent?.trim() ?? '');
+        copyButton.setAttribute('data-copied', '');
+        copyAnnouncement.textContent = 'Email address copied.';
+        window.clearTimeout(resetCopyFeedback);
+        resetCopyFeedback = window.setTimeout(() => {
+          copyButton.removeAttribute('data-copied');
+        }, 1800);
+      } catch {
+        emailStatus.textContent = 'Select the address to copy it.';
+      }
+    });
+  }
 
   emailForm.addEventListener('submit', async event => {
     event.preventDefault();

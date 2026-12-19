@@ -202,12 +202,16 @@ const educationMarks: Record<string, string> = {
               <span class="email-label">To</span>
               <a data-email-recipient href={emailContact.href}>{emailContact.href.slice('mailto:'.length)}</a>
               <button type="button" class="email-copy" data-copy-email aria-label="Copy email address" title="Copy email address">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <svg data-copy-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
                   <rect x="8" y="8" width="12" height="12" rx="2" />
                   <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
                 </svg>
+                <svg data-copy-check viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
               </button>
             </div>
+            <span class="sr-only" data-copy-announcement role="status"></span>
             <label class="email-row">
               <span class="email-label">Subject</span>
               <input name="subject" type="text" maxlength="160" />

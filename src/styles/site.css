@@ -1,5 +1,12 @@
+@font-face {
+  font-family: 'Raveo Variable';
+  src: url('/fonts/raveo/Raveo-VF.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
 :root {
-  font-family: 'Bricolage Grotesque Variable', sans-serif;
+  font-family: 'Raveo Variable', sans-serif;
   font-weight: 700;
   color-scheme: light;
   --page: #040509;
@@ -46,6 +53,7 @@ html::before { content: none; }
 }
 .wallpaper-reflection { display: none; }
 body, h1, h2, h3, h4, p, ul { margin: 0; }
+h1, h2, h3, h4, h5, h6 { font-family: 'Bricolage Grotesque Variable', sans-serif; }
 a { color: inherit; }
 button, input { font: inherit; }
 button, summary { cursor: pointer; }
@@ -371,7 +379,9 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 .toolkit-list li {
   padding: 1.1rem 0;
-  font: 600 .88rem/1.4 Consolas, 'Courier New', monospace;
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.4;
   letter-spacing: .13em;
   text-transform: uppercase;
   color: #d1d6e2;
@@ -426,9 +436,9 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   padding: .65rem 0;
   border-bottom: 1px solid rgb(221 233 245 / .22);
 }
-.email-label { color: #cad1dd; font-size: .9rem; }
-.email-row a { overflow-wrap: anywhere; text-decoration: none; }
-.email-row a:hover { text-decoration: underline; }
+.email-label { color: #cad1dd; font-size: .9rem; font-weight: 400; }
+[data-email-recipient] { overflow-wrap: anywhere; text-decoration: none; font-weight: 400; }
+[data-email-recipient]:is(:hover, :active, :focus) { font-weight: 700; }
 .email-row input, .email-row textarea {
   width: 100%;
   min-width: 0;
@@ -444,6 +454,8 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .email-composer button { min-height: 2rem; padding: .35rem .9rem; }
 .email-composer button svg { display: block; width: 1.1rem; height: 1.1rem; }
 .email-composer .email-copy { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; }
+.email-copy:not([data-copied]) [data-copy-check],
+.email-copy[data-copied] [data-copy-icon] { display: none; }
 .email-composer .email-send { display: grid; place-items: center; width: 2.65rem; height: 2.65rem; padding: 0; }
 .email-error {
   margin-top: .65rem;
