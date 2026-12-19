@@ -3,7 +3,7 @@ const caption = document.querySelector('#photo-caption');
 const reflection = document.querySelector<HTMLElement>('.wallpaper-reflection');
 
 if (reflection) {
-  const cursorMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (any-pointer: fine)');
+  const cursorMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
   let frame = 0;
   let cursorX = 0;
   let cursorY = 0;

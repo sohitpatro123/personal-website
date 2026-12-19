@@ -498,7 +498,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   .contact-links a:hover { text-decoration: underline; }
   .photo-stamp:enabled:hover { z-index: 3; }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .wallpaper-reflection {
     display: block;
     position: fixed;
@@ -511,14 +511,8 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
     filter: blur(3px);
     mix-blend-mode: screen;
   }
-  .wallpaper-reflection::before {
-    content: '';
-    position: absolute;
-    inset: -22% auto -22% -12vw;
-    width: 1px;
-    box-shadow: 0 0 8vw 4vw rgb(209 230 255 / var(--reflection-strength, .48));
-    animation: chrome-reflection 10s linear -2s infinite;
-  }
+}
+@media (prefers-reduced-motion: no-preference) {
   .hero-card::before { animation: chromatic-edge 650ms cubic-bezier(.23, 1, .32, 1) both; }
   .model-preview:not([hidden]), #answer-results > :first-child { animation: appear 170ms ease-out both; }
   :is(.glass-control, .site-shell button:not(.photo-stamp), .site-shell summary) { transition: background-color 125ms ease-out, scale 150ms ease-out; }
@@ -528,24 +522,19 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
     .photo-stamp:enabled:hover { translate: var(--stamp-offset) -.22rem; rotate: calc(var(--stamp-turn) * .75); }
   }
 }
-@keyframes chrome-reflection {
-  from { opacity: 0; transform: translateX(0) skewX(-8deg); }
-  20%, 78% { opacity: 1; }
-  to { opacity: 0; transform: translateX(124vw) skewX(-8deg); }
-}
-@media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .wallpaper-reflection::before {
+    content: '';
+    position: absolute;
     inset: 0 auto auto 0;
     width: max(3rem, 8vw);
     height: clamp(13rem, 52vh, 34rem);
     border-radius: 999px;
     background: rgb(209 230 255 / .88);
-    box-shadow: none;
     filter: blur(max(1.5rem, 4vw));
     opacity: 0;
     transform: translate3d(var(--reflection-x, 50vw), var(--reflection-y, 50vh), 0) translate(-50%, -50%) skewX(-8deg);
     transition: transform 160ms ease-out, opacity 160ms ease-out;
-    animation: none;
   }
   .wallpaper-reflection[data-pointer-active]::before { opacity: 1; }
 }
