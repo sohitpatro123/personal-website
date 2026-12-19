@@ -437,8 +437,8 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   border-bottom: 1px solid rgb(221 233 245 / .22);
 }
 .email-label { color: #cad1dd; font-size: .9rem; font-weight: 400; }
-[data-email-recipient] { overflow-wrap: anywhere; text-decoration: none; font-weight: 400; }
-[data-email-recipient]:is(:hover, :active, :focus) { font-weight: 700; }
+[data-email-recipient] { justify-self: start; max-width: 100%; overflow-wrap: anywhere; text-decoration: none; font-weight: 400; }
+[data-email-recipient]:is(:hover, :active, :focus-visible) { font-weight: 700; }
 .email-row input, .email-row textarea {
   width: 100%;
   min-width: 0;
@@ -484,7 +484,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 .contact-band h2 { font-size: clamp(1.04rem, 1.7vw, 1.3rem); letter-spacing: -.025em; }
 .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem clamp(.68rem, 1.4vw, 1.12rem); padding: 0; list-style: none; }
-.contact-links a { display: inline-block; padding-block: .32rem; font-size: clamp(1rem, 1.7vw, 1.3rem); letter-spacing: -.025em; text-underline-offset: .21em; text-decoration: none; }
+.contact-links a { display: inline-block; padding-block: .32rem; font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 400; letter-spacing: -.025em; text-underline-offset: .21em; text-decoration: none; }
 .composer { padding-top: clamp(2.2rem, 6.6vw, 6.7rem); }
 .question-form {
   display: grid;
