@@ -6,9 +6,10 @@ import { contacts, honors, metadataFor, profile, sections, toolkit } from '../da
 const emailContact = contacts.find(contact => contact.href.startsWith('mailto:'));
 
 const photos = [
-  { id: 'skyline', label: 'Jackson Street Bridge', file: 'jackson-street-bridge.jpg', alt: 'Downtown Atlanta beyond the Jackson Street Bridge', author: 'Shawn M. Kent', source: 'https://commons.wikimedia.org/wiki/File:Atlanta,_Georgia_Skyline.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
-  { id: 'park', label: 'Piedmont Park', file: 'piedmont-park.jpg', alt: 'The meadow and Atlanta skyline at Piedmont Park', author: 'Goingstuckey', source: 'https://commons.wikimedia.org/wiki/File:Piedmont-park-the-meadow.jpg', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' },
-  { id: 'midtown', label: 'Midtown at dusk', file: 'midtown-at-dusk.jpg', alt: 'The Midtown Atlanta skyline at dusk', author: 'woggle', source: 'https://commons.wikimedia.org/wiki/File:MidtownAtlantaSkylineDusk.jpg', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+  { id: 'mccamish', label: 'McCamish Pavilion', file: 'mccamish-pavilion.webp', alt: 'Georgia Tech’s new student convocation at McCamish Pavilion' },
+  { id: 'aquarium', label: 'Georgia Aquarium', file: 'georgia-aquarium.webp', alt: 'Colorful fish swimming above coral at the Georgia Aquarium' },
+  { id: 'skyline', label: 'Atlanta skyline at dusk', file: 'atlanta-skyline.webp', alt: 'Atlanta’s lit skyline beyond campus buildings at dusk' },
+  { id: 'stadium', label: 'Bobby Dodd Stadium', file: 'bobby-dodd-stadium.webp', alt: 'Georgia Tech’s football field at Bobby Dodd Stadium with the Atlanta skyline behind it' },
 ];
 
 const stampOutline = `M0 0h6${'q4 9 8 0h12'.repeat(14)}q4 9 8 0h6
@@ -90,14 +91,13 @@ const educationMarks: Record<string, string> = {
               {photos.map((photo, index) => (
                 <button class="photo-stamp" type="button" data-photo-value={photo.id} data-photo-label={photo.label} aria-label={`Bring the ${photo.label} stamp forward`} aria-pressed={index === 0 ? 'true' : 'false'} disabled>
                   <span class="stamp-paper">
-                    <img src={`/images/${photo.file}`} alt={photo.alt} width="300" height="180" decoding="async" />
+                    <img src={`/images/${photo.file}`} alt={photo.alt} width="960" height="720" decoding="async" />
                     <span class="stamp-label">{photo.label}</span>
                   </span>
                 </button>
               ))}
             </div>
             <p class="sr-only" id="photo-caption" aria-live="polite">{photos[0].label}</p>
-            <details class="photo-credits"><summary>Photo credits</summary><ul>{photos.map((photo) => <li><a href={photo.source}>{photo.label}</a> by {photo.author}, <a href={photo.licenseUrl}>{photo.license}</a></li>)}</ul></details>
           </aside>
         </section>
 
