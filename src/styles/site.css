@@ -178,7 +178,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   color: #211a2b;
   rotate: -6deg;
   text-shadow: none;
-  font-weight: 730;
+  font-weight: 400;
   font-size: clamp(.92rem, 1.5vw, 1.15rem);
   letter-spacing: -.03em;
 }
@@ -208,10 +208,10 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .stamp-paper {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: .27rem;
+  gap: .16rem;
   width: 100%;
   height: 100%;
-  padding: .64rem .69rem .7rem;
+  padding: .4rem;
   background: #fffaf4;
   box-shadow: inset 0 1px 2px rgb(255 255 255 / .7);
   -webkit-backdrop-filter: blur(3px) saturate(125%);
@@ -224,7 +224,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .photo-stamp[aria-pressed='true'] { z-index: 2; scale: 1.035; }
 .photo-stamp[aria-pressed='true'] .stamp-paper { background: #fff6e9; }
 .photo-stamp:focus-visible { z-index: 4; }
-.stamp-label { grid-area: 1 / 1; text-align: start; font-size: clamp(.73rem, 1.15vw, .94rem); font-weight: 720; letter-spacing: -.02em; line-height: 1.18; }
+.stamp-label { grid-area: 1 / 1; text-align: start; font-size: clamp(.73rem, 1.15vw, .94rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.18; }
 .photo-stamp:not(:first-child) .stamp-paper { grid-template-rows: minmax(0, 1fr) auto; }
 .photo-stamp:not(:first-child) .stamp-paper img { grid-row: 1; }
 .photo-stamp:not(:first-child) .stamp-label { grid-row: 2; }
@@ -585,7 +585,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   .nav-glass { gap: .18rem; padding: .26rem; }
   .site-bar .glass-control { padding-inline: clamp(.6rem, 3vw, .9rem); font-size: .74rem; }
   .hero-card h1 { font-size: clamp(2.72rem, 11vw, 4.1rem); }
-  .stamp-paper { padding: .53rem .53rem .59rem; }
+  .stamp-paper { padding: .32rem; }
   .entry { grid-template-columns: 1.85rem minmax(0, 1fr); gap: .45rem .55rem; }
   .entry-icon { width: 1.85rem; height: 1.85rem; }
   .entry-icon.education-mark { width: 2.05rem; height: 2.05rem; margin-top: -.1rem; }
