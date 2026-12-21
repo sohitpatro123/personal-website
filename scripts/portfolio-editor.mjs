@@ -193,7 +193,8 @@ const server = createServer(async (request, response) => {
     const offset = Number(query.get('offset') ?? 0);
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - 50) return send(400, { error: 'Invalid offset.' });
     try {
-      return send(200, { configured: true, ...await visitorAnalytics(offset, query.get('excludeCodex') === '1') });
+      const limit = query.get('summary') === '1' ? 0 : undefined;
+      return send(200, { configured: true, ...await visitorAnalytics(offset, query.get('excludeCodex') === '1', limit) });
     } catch {
       return send(503, { error: 'Visitor analytics are unavailable. Check the storage connection and refresh.' });
     }

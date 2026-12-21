@@ -422,6 +422,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 @media (hover: hover) and (prefers-reduced-transparency: no-preference) {
   .entry-tech-stack li:hover {
     --tech-corner-cut: 2px;
+    position: relative;
     clip-path: polygon(var(--tech-corner-cut) 0, calc(100% - var(--tech-corner-cut)) 0,
       100% var(--tech-corner-cut), 100% calc(100% - var(--tech-corner-cut)),
       calc(100% - var(--tech-corner-cut)) 100%, var(--tech-corner-cut) 100%,
@@ -429,6 +430,18 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
     -webkit-backdrop-filter: blur(28px);
     backdrop-filter: blur(28px);
   }
+  .entry-tech-stack li:hover::before,
+  .entry-tech-stack li:hover::after {
+    content: '';
+    position: absolute;
+    width: 3px;
+    height: 1px;
+    background: #fff;
+    transform: rotate(-45deg);
+    pointer-events: none;
+  }
+  .entry-tech-stack li:hover::before { top: 2px; left: .5px; transform-origin: left center; }
+  .entry-tech-stack li:hover::after { right: .5px; bottom: 2px; transform-origin: right center; }
 }
 
 .text-button {

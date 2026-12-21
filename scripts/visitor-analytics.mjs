@@ -117,7 +117,7 @@ export async function visitorAnalytics(offset = 0, excludeCodex = false, limit =
       ['LRANGE', historyKey, index - count, Math.min(index + 499, count - 1) - count],
     ]);
     const batch = rows.map(row => JSON.parse(row));
-    const visitIds = batch.map(visit => visit.visitId).filter(Boolean);
+    const visitIds = limit > 0 ? batch.map(visit => visit.visitId).filter(Boolean) : [];
     const [durations] = visitIds.length
       ? await redis('pipeline', [['HMGET', durationKey, ...visitIds]]) : [[]];
     let durationIndex = 0;
@@ -149,7 +149,7 @@ export async function visitorAnalytics(offset = 0, excludeCodex = false, limit =
   ]));
   for (const visit of recent) visit.totalActiveSeconds = activeByIp.get(visit.ip) ?? null;
   return { uniqueVisitors: unique.size, visits, codexVisits, breakdowns, recent,
-    nextOffset: offset + recent.length < visits ? offset + recent.length : null };
+    nextOffset: limit > 0 && offset + recent.length < visits ? offset + recent.length : null };
 }
 
 export async function visitHistoryCsv(excludeCodex, timeZone) {

@@ -35,9 +35,8 @@
   .analytics-chart li + li { margin-top: .55rem }
   .analytics-bar-label { display: flex; justify-content: space-between; gap: .6rem; font-size: .85rem }
   .analytics-chart meter { display: block; width: 100%; height: .65rem; accent-color: #a9c6f2 }
-  .analytics-table { overflow-x: auto }
-  .analytics table { width: 100%; border-collapse: collapse }
-  .analytics th, .analytics td { padding: .4rem .65rem; text-align: left; border-bottom: 1px solid #363636 }
+  .icon-button { display: inline-flex; align-items: center; gap: .5rem }
+  .icon-button svg { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
   header a { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; padding: .5rem .85rem; border-radius: var(--field-radius); border: 1px solid var(--field-border) }
   header a:hover { background: #262626 }
   header a img { display: block; width: 1.45rem; height: 1.45rem }
@@ -153,16 +152,8 @@
       <div id="analytics-charts" class="analytics-charts grid"></div>
       <div class="choice">
         <h3>Visit history</h3>
-        <a id="export-visits" download>Export CSV</a>
+        <button type="button" class="icon-button" id="export-visits"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>Export CSV</button>
       </div>
-      <p>Active time counts seconds with the page visible. IP totals combine visits from the same IP address.</p>
-      <div class="analytics-table">
-        <table>
-          <thead><tr><th scope="col">Visit time</th><th scope="col">Active time</th><th scope="col">Total by IP</th><th scope="col">IP address</th><th scope="col">Approximate location</th><th scope="col">Source</th></tr></thead>
-          <tbody id="analytics-visits"></tbody>
-        </table>
-      </div>
-      <button type="button" id="older-visits" hidden>Load older visits</button>
     </details>
   </section>
   <form>
@@ -181,9 +172,9 @@
     </div>
     <fieldset></fieldset>
     <footer>
-      <button type="submit" disabled>Save and publish</button>
+      <button type="submit" class="icon-button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H5a4 4 0 0 1-.4-8 7 7 0 0 1 13.6-1.4A4.8 4.8 0 0 1 19 18h-1m-6 2V11m-4 4 4-4 4 4"/></svg>Save and publish</button>
       <button type="button" id="remove" hidden>Delete entry</button>
-      <button type="button" id="retry" disabled>Publish saved changes</button>
+      <button type="button" class="icon-button" id="retry" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 17V4m-5 5 5-5 5 5M5 16v4h14v-4"/></svg>Publish saved changes</button>
     </footer>
     <output aria-live="polite"></output>
   </form>
@@ -204,14 +195,14 @@ Contact and question composer
 Inside a single glass contact panel, build an email form with spatro30@gatech.edu as the recipient, an icon-only copy button, Subject and Message inputs, the icon-only paper-plane Send control, a Get in touch heading and links for GitHub, LinkedIn, Devpost and Email. Use the same email address for the Email link and portfolio answers. Fit the address link to its text and use a slightly smaller font. Use regular weight by default and bold it only on text hover, press, or visible keyboard focus, with no underline. Use regular weight for the links below Get in touch. Replace the copy icon briefly with a checkmark after a successful copy, without a visible success message. Leave the phone number out of Get in touch. Use a thin focus underline for the fields and show an inline gray message for an empty message. On a valid submission, fly the plane through a loop with its tip pointing along the path, then open the visitor’s mail app with a properly encoded draft. Skip the animation when reduced motion is requested. Match the question composer glass to the Georgia Tech card in the footer and results. Keep its pill shape and original rim, and enlarge it slightly while the input is focused. Apply the original scroll fade to the contact panel independently so it does not affect the question composer. Place the separate question composer under the contact panel with small, regular-weight gray text and the default prompt “Ask me about my work”. Answer locally from the portfolio JSON, using accurate matching and a clear fallback for unsupported questions. Render its suggestion line in regular weight. Move the same question composer directly below the results while they are open. Use a compact icon-only back button with a left arrow and the accessible name Back. Restore the composer under the contact panel when returning to the portfolio. Center a small copyright line at the bottom with the current year.
 
 Local editor
-Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing, deleting and reordering entries through a one-based Display position selector. Save ordering with the entry. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location, validated links, and a comma-separated tech stack for projects and experience. Offer month and year selectors for single dates, ranges, ongoing roles, and expected dates, with a custom option for existing text. Display months in uppercase without periods. Omit optional fields entered as NA or N/A. Render technology names in their saved case. On project and experience cards, use white text and show a strong 28px backdrop blur inside a rectangle with subtly chamfered 2px corners on hover. Give the labels 2.15rem of horizontal padding on each side and start their hover surfaces to the left of the bullet text. In the standalone Tech Stack section, keep the list plain on hover and introduce it with “What I use to build software, analyze data, and run experiments.” Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. After a successful local build, commit only the portfolio JSON and push it to origin/main using the local Git credentials, so the connected Vercel project can deploy. Separate GitHub publish status from local build status. Provide a Publish saved changes button for retrying saved changes without saving a draft again. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the named local time zone, such as Eastern Time. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Show private visitor analytics in the local editor for all recorded history, with older visits available in pages. Show a compact analytics header by default with the unique visitors (by IP) count, Codex checkbox, and an icon-only refresh button. Put totals, charts, visit history, and Excel-compatible CSV export inside an expandable View all analytics section. Show named local time zones, active time per visit and total time by IP. Count time only while the page is visible. Chart device type, operating system, browser, country, state or region, and city. Label visits opened with the explicit analytics_review=codex marker as Codex, and let the editor exclude those visits from totals, charts and tables. Do not infer visit identity from its IP location. Record live requests through a Vercel function using its IP and approximate location headers, and store IP, visit time and location in private Upstash Redis without automatic expiry. Accept the KV_REST_API_URL and KV_REST_API_TOKEN names from the Vercel Marketplace as well as the standard Upstash names. Keep credentials and the read endpoint out of the public site. Also include the official Vercel Web Analytics Astro component in production builds for dashboard page views. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
+Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing, deleting and reordering entries through a one-based Display position selector. Save ordering with the entry. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location, validated links, and a comma-separated tech stack for projects and experience. Offer month and year selectors for single dates, ranges, ongoing roles, and expected dates, with a custom option for existing text. Display months in uppercase without periods. Omit optional fields entered as NA or N/A. Render technology names in their saved case. On project and experience cards, use white text and show a strong 28px backdrop blur inside a rectangle with subtly chamfered 2px corners on hover. Accent only the top-left and bottom-right cuts in white. Give the labels 2.15rem of horizontal padding on each side and start their hover surfaces to the left of the bullet text. In the standalone Tech Stack section, keep the list plain on hover and introduce it with “What I use to build software, analyze data, and run experiments.” Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. After a successful local build, commit only the portfolio JSON and push it to origin/main using the local Git credentials, so the connected Vercel project can deploy. Separate GitHub publish status from local build status. Give Save and publish, Publish saved changes, and Copy rebuild prompt decorative icons alongside their labels. Use Publish saved changes to retry publishing without saving a draft again. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the named local time zone, such as Eastern Time. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Show private visitor analytics in the local editor for all recorded history, with the full visit history available in CSV. Show a compact analytics header by default with the unique visitors (by IP) count, Codex checkbox, and an icon-only refresh button. Put totals and charts inside an expandable View all analytics section. End it with a Visit history heading and an Export CSV button with a download icon. Keep individual visit rows in the Excel-compatible CSV, with named local time zones, active time per visit and total time by IP. Count time only while the page is visible. Chart device type, operating system, browser, country, state or region, and city. Label visits opened with the explicit analytics_review=codex marker as Codex, and let the editor exclude those visits from totals, charts and exports. Do not infer visit identity from its IP location. Record live requests through a Vercel function using its IP and approximate location headers, and store IP, visit time and location in private Upstash Redis without automatic expiry. Accept the KV_REST_API_URL and KV_REST_API_TOKEN names from the Vercel Marketplace as well as the standard Upstash names. Keep credentials and the read endpoint out of the public site. Also include the official Vercel Web Analytics Astro component in production builds for dashboard page views. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
 
 Verification and delivery
 Style the editor in black, white, and neutral grays, with the supplied icon retaining its original colors. Match the Section and Entry dropdowns and their menus to the textboxes in fill, border and corner radius. Keep the chevrons integrated and preserve native keyboard navigation and visible focus states. Place the squircle icon beside View portfolio in its button. Use a rounded outer frame for the rebuild prompt with the scrollbar inset so it cannot cover the corners. Composer facts are optional snippets that cycle through the question field’s placeholder when a visitor presses the arrow with an empty field. Keep “Ask me about my work” as the initial placeholder and use the portfolio content to answer submitted questions.
 
 Provide npm scripts for dev, check, build, preview and edit. At the top of the README, link to the website at http://127.0.0.1:4321/ and explain that pasting SohitUpdateSiteUnlock into the search box opens the local update interface. Document how to start both services. Run the Astro type check and production build. Verify the navigation, carousel controls and card sizing on desktop and mobile, the honors add/delete lifecycle, the editor shortcut and clipboard control, and the mail draft handoff without sending an email. Confirm the public build can be served as static files and contains no editor data endpoints.</textarea>
     </div>
-    <button type="button" id="copy-rebuild-prompt">Copy rebuild prompt</button>
+    <button type="button" class="icon-button" id="copy-rebuild-prompt"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy rebuild prompt</button>
     <output id="rebuild-copy-status" role="status"></output>
   </section>
 </main>
@@ -235,20 +226,10 @@ const buildTimeFormat = new Intl.DateTimeFormat(navigator.language, {
 });
 let state;
 
-let nextVisitOffset = null;
 const excludeCodex = document.querySelector('#exclude-codex');
+const exportVisits = document.querySelector('#export-visits');
 excludeCodex.checked = localStorage.getItem('portfolio-exclude-codex') === '1';
-const durationFormat = new Intl.NumberFormat(navigator.language);
 
-function formatDuration(seconds) {
-  if (seconds == null) return 'Not recorded';
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  if (!minutes) return seconds === 0 ? '<1 s' : durationFormat.format(seconds) + ' s';
-  const hours = Math.floor(minutes / 60);
-  if (hours) return durationFormat.format(hours) + ' h ' + durationFormat.format(minutes % 60) + ' min';
-  return durationFormat.format(minutes) + ' min ' + durationFormat.format(remainder) + ' s';
-}
 function renderAnalyticsCharts(breakdowns, visits, numbers) {
   const charts = document.querySelector('#analytics-charts');
   charts.replaceChildren();
@@ -283,20 +264,17 @@ function renderAnalyticsCharts(breakdowns, visits, numbers) {
   }
 }
 
-async function loadAnalytics(offset = 0) {
+async function loadAnalytics() {
   const status = document.querySelector('#analytics-status');
   const unique = document.querySelector('#analytics-unique');
   const details = document.querySelector('#analytics-details');
   const button = document.querySelector('#refresh-analytics');
-  const table = document.querySelector('#analytics-visits');
-  const older = document.querySelector('#older-visits');
-  older.disabled = true;
   button.disabled = true;
   excludeCodex.disabled = true;
   status.hidden = false;
   status.textContent = 'Loading visitor analytics…';
   try {
-    const response = await fetch('/analytics?offset=' + offset + '&excludeCodex=' + Number(excludeCodex.checked));
+    const response = await fetch('/analytics?summary=1&excludeCodex=' + Number(excludeCodex.checked));
     const analytics = await response.json();
     if (!response.ok) throw new Error(analytics.error);
     if (!analytics.configured) {
@@ -308,29 +286,13 @@ async function loadAnalytics(offset = 0) {
     unique.textContent = `${numbers.format(analytics.uniqueVisitors)} unique visitors (by IP)`;
     unique.hidden = false;
     document.querySelector('#analytics-totals').textContent = `All time · ${numbers.format(analytics.visits)} visits · ${numbers.format(analytics.codexVisits)} tagged Codex visits ${codexStatus}`;
-    document.querySelector('#export-visits').href = '/analytics.csv?' + new URLSearchParams({
-      excludeCodex: String(Number(excludeCodex.checked)),
-      timeZone: buildTimeFormat.resolvedOptions().timeZone,
-    });
-    if (!offset) table.replaceChildren();
     renderAnalyticsCharts(analytics.breakdowns, analytics.visits, numbers);
-    for (const visit of analytics.recent) {
-      const row = table.insertRow();
-      for (const value of [buildTimeFormat.format(new Date(visit.time)), formatDuration(visit.activeSeconds),
-        formatDuration(visit.totalActiveSeconds), visit.ip, visit.location || 'Unavailable',
-        visit.source === 'codex' ? 'Codex' : 'Unmarked']) {
-        row.insertCell().textContent = value;
-      }
-    }
     details.hidden = false;
     status.hidden = true;
-    nextVisitOffset = analytics.nextOffset;
-    older.hidden = nextVisitOffset === null;
   } catch (error) {
     status.textContent = error.message || 'Could not load visitor analytics.';
   } finally {
     button.disabled = false;
-    older.disabled = false;
     excludeCodex.disabled = false;
   }
 }
@@ -340,8 +302,11 @@ excludeCodex.onchange = () => {
   localStorage.setItem('portfolio-exclude-codex', Number(excludeCodex.checked));
   loadAnalytics();
 };
-document.querySelector('#older-visits').onclick = () => {
-  if (nextVisitOffset !== null) loadAnalytics(nextVisitOffset);
+exportVisits.onclick = () => {
+  location.assign('/analytics.csv?' + new URLSearchParams({
+    excludeCodex: String(Number(excludeCodex.checked)),
+    timeZone: buildTimeFormat.resolvedOptions().timeZone,
+  }));
 };
 loadAnalytics();
 
