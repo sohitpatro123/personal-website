@@ -135,21 +135,6 @@
   ],
   "projects": [
     {
-      "id": "heart-risk",
-      "title": "Heart Disease Risk Assessor",
-      "date": "Dec. 2025",
-      "summary": "",
-      "details": [
-        "Trained an ML model to predict heart disease risk in Python (pandas, scikit-learn) using the random forest algorithm, reaching 97.087% accuracy on the test set.",
-        "Used a reproducible 90/10 train-test split and evaluated with a confusion matrix, obtaining a Type II error rate of 2.91%."
-      ],
-      "techStack": [
-        "Python",
-        "pandas",
-        "scikit-learn"
-      ]
-    },
-    {
       "id": "memo",
       "title": "Suicide Prevention Chatbot",
       "date": "SEP 2024",
@@ -173,7 +158,23 @@
         "Django",
         "Twilio",
         "Whisper",
-        "GPT-4"
+        "GPT-4",
+        "OpenAI API"
+      ]
+    },
+    {
+      "id": "heart-risk",
+      "title": "Heart Disease Risk Assessor",
+      "date": "Dec. 2025",
+      "summary": "",
+      "details": [
+        "Trained an ML model to predict heart disease risk in Python (pandas, scikit-learn) using the random forest algorithm, reaching 97.087% accuracy on the test set.",
+        "Used a reproducible 90/10 train-test split and evaluated with a confusion matrix, obtaining a Type II error rate of 2.91%."
+      ],
+      "techStack": [
+        "Python",
+        "pandas",
+        "scikit-learn"
       ]
     },
     {
