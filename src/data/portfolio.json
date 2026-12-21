@@ -137,7 +137,7 @@
     {
       "id": "memo",
       "title": "Suicide Prevention Chatbot",
-      "date": "Sept. 2024",
+      "date": "SEP 2024",
       "details": [
         "Co-developed memo, a full-stack voice-based AI companion for suicide prevention, with a team of 4. Used a Django web app that records speech, transcribes it, generates responses, and replies in audio via text-to-speech using OpenAI Whisper and GPT-4.",
         "Integrated the Twilio API to place automatic phone calls with a personalized message to an emergency contact when the user’s voice or words indicate risk of self-harm; built a mobile-responsive HTML/CSS/JavaScript front end."
@@ -151,7 +151,6 @@
         }
       ],
       "summary": "",
-      "role": "Co-developer",
       "techStack": [
         "HTML",
         "CSS",
