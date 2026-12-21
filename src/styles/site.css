@@ -222,9 +222,6 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .photo-stamp:nth-child(3) { --stamp-turn: -5deg; grid-area: 7 / 1 / 13 / 7; }
 .photo-stamp:nth-child(4) { --stamp-turn: 7deg; grid-area: 7 / 7 / 13 / 13; }
 .stamp-paper {
-  --perforation-spacing: .9rem;
-  --perforation-depth: 4px;
-  --perforation-edge: #000 2.5px, transparent 3.5px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: .16rem;
@@ -235,13 +232,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   box-shadow: inset 0 1px 2px rgb(255 255 255 / .7);
   -webkit-backdrop-filter: blur(3px) saturate(125%);
   backdrop-filter: blur(3px) saturate(125%);
-  mask:
-    linear-gradient(#000 0 0),
-    radial-gradient(circle at center top, var(--perforation-edge)) left top / var(--perforation-spacing) var(--perforation-depth) round no-repeat,
-    radial-gradient(circle at center bottom, var(--perforation-edge)) left bottom / var(--perforation-spacing) var(--perforation-depth) round no-repeat,
-    radial-gradient(circle at left center, var(--perforation-edge)) left top / var(--perforation-depth) var(--perforation-spacing) no-repeat round,
-    radial-gradient(circle at right center, var(--perforation-edge)) right top / var(--perforation-depth) var(--perforation-spacing) no-repeat round;
-  mask-composite: subtract, add, add, add;
+  clip-path: url('#photo-stamp-edge');
 }
 .stamp-paper img { grid-area: 2 / 1; display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .photo-stamp:first-child img { object-position: 50% 50%; }

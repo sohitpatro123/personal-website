@@ -13,6 +13,11 @@ const photos = [
   { id: 'stadium', label: 'Bobby Dodd Stadium', file: 'bobby-dodd-stadium.webp', alt: 'Georgia Tech’s football field at Bobby Dodd Stadium with the Atlanta skyline behind it' },
 ];
 
+const stampOutline = `M0 0h6${'q4 9 8 0h12'.repeat(14)}q4 9 8 0h6
+  v6${'q-9 4 0 8v12'.repeat(10)}q-9 4 0 8v6
+  h-6${'q-4 -9 -8 0h-12'.repeat(14)}q-4 -9 -8 0h-6
+  v-6${'q9 -4 0 -8v-12'.repeat(10)}q9 -4 0 -8v-6Z`;
+
 const symbols = {
   housing: 'M2.5 10 10 3.5l7.5 6.5M4.5 8.5v7.8h11V8.5M8 16.3v-5h4v5',
   robot: 'M2.5 13c2-5 4.5-5 6.5-1.1 1.8 3.6 4.3 3.6 6.2-.2L17.4 7M13.8 7h3.6v3.6',
@@ -43,7 +48,11 @@ const educationMarks: Record<string, string> = {
   <body>
     <div class="wallpaper-reflection" aria-hidden="true"></div>
     <svg class="hero-optics" aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
-      <defs id="glass-definitions"></defs>
+      <defs id="glass-definitions">
+        <clipPath id="photo-stamp-edge" clipPathUnits="objectBoundingBox">
+          <path d={stampOutline} transform="scale(.0033333333 .0045454545)" />
+        </clipPath>
+      </defs>
     </svg>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
