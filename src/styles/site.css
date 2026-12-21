@@ -261,11 +261,16 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
+    .site-footer { animation-name: footer-zoom; }
   }
 }
 @keyframes section-zoom {
   0%, 100% { scale: .88; opacity: .25; }
   24%, 76% { scale: 1; opacity: 1; }
+}
+@keyframes footer-zoom {
+  0%, 100% { scale: .88; }
+  24%, 76% { scale: 1; }
 }
 .section-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .section-title { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1; letter-spacing: -.055em; }
@@ -507,6 +512,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .contact-links a { display: inline-block; padding-block: .32rem; font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 400; letter-spacing: -.025em; text-underline-offset: .21em; text-decoration: none; }
 .composer { padding-top: clamp(2.2rem, 6.6vw, 6.7rem); }
 .question-form {
+  --glass-blur: 14px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
