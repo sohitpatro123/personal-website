@@ -103,10 +103,29 @@ function visitCategories(visit) {
   ];
 }
 
+function durationStats() {
+  let count = 0;
+  let total = 0;
+  let longest = -Infinity;
+  let shortest = Infinity;
+  return {
+    add(seconds) {
+      count++;
+      total += seconds;
+      longest = Math.max(longest, seconds);
+      shortest = Math.min(shortest, seconds);
+    },
+    summary() {
+      return count ? { average: total / count, longest, shortest } : null;
+    },
+  };
+}
+
 export async function visitorAnalytics(offset = 0, excludeCodex = false, limit = pageSize) {
   const [count] = await redis('pipeline', [['LLEN', historyKey]]);
   const unique = new Set();
   const activeByIp = new Map();
+  const perVisit = durationStats();
   const tallies = dimensions.map(() => new Map());
   const recent = [];
   let visits = 0;
@@ -117,7 +136,7 @@ export async function visitorAnalytics(offset = 0, excludeCodex = false, limit =
       ['LRANGE', historyKey, index - count, Math.min(index + 499, count - 1) - count],
     ]);
     const batch = rows.map(row => JSON.parse(row));
-    const visitIds = limit > 0 ? batch.map(visit => visit.visitId).filter(Boolean) : [];
+    const visitIds = batch.map(visit => visit.visitId).filter(Boolean);
     const [durations] = visitIds.length
       ? await redis('pipeline', [['HMGET', durationKey, ...visitIds]]) : [[]];
     let durationIndex = 0;
@@ -129,6 +148,7 @@ export async function visitorAnalytics(offset = 0, excludeCodex = false, limit =
       }
       const activeSeconds = duration == null || Number(duration) < 0 ? null : Number(duration);
       if (activeSeconds !== null) {
+        perVisit.add(activeSeconds);
         activeByIp.set(visit.ip, (activeByIp.get(visit.ip) ?? 0) + activeSeconds);
       }
       if (visits >= offset && recent.length < limit) {
@@ -148,7 +168,10 @@ export async function visitorAnalytics(offset = 0, excludeCodex = false, limit =
     dimension, [...tallies[index]].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)),
   ]));
   for (const visit of recent) visit.totalActiveSeconds = activeByIp.get(visit.ip) ?? null;
-  return { uniqueVisitors: unique.size, visits, codexVisits, breakdowns, recent,
+  const perVisitor = durationStats();
+  for (const seconds of activeByIp.values()) perVisitor.add(seconds);
+  const activeTime = { perVisit: perVisit.summary(), perVisitor: perVisitor.summary() };
+  return { uniqueVisitors: unique.size, visits, codexVisits, breakdowns, activeTime, recent,
     nextOffset: limit > 0 && offset + recent.length < visits ? offset + recent.length : null };
 }
 
