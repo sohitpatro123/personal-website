@@ -1,25 +1,30 @@
 # Sohit Patro’s portfolio
 
-- Open [http://127.0.0.1:4321/](http://127.0.0.1:4321/) to view the website.
-- Paste `SohitUpdateSiteUnlock` into the website’s search box to open the local update interface.
+- Open the [local website](http://127.0.0.1:4321/) after starting the preview.
+- Open the [local update interface](http://127.0.0.1:4322/) after starting the editor, or paste `SohitUpdateSiteUnlock` into the local website’s search box.
 
-## Run locally
+## Run locally on Windows
 
-Install Node.js 22 or newer, then run these commands from the project folder:
+1. Install Node.js 22 or newer if needed. Open the `personal-website` folder in File Explorer. Click the address bar, type `powershell`, and press Enter. PowerShell opens in that folder. If PowerShell is already open, run `Set-Location -LiteralPath 'C:\path\to\personal-website'` with your actual folder path. Run `Get-Location` to confirm the folder.
+2. Run these commands to build and start the preview. Run `npm.cmd ci` during first-time setup or after the dependency lockfile changes.
 
-```sh
-npm ci
-npm run build
-npm run preview -- --host 127.0.0.1 --port 4321
-```
+   ```powershell
+   npm.cmd ci
+   npm.cmd run build
+   npm.cmd run preview -- --host 127.0.0.1 --port 4321 --strictPort
+   ```
 
-In a second terminal, start the update interface:
+3. Keep that window open and visit the [local website](http://127.0.0.1:4321/). To start the editor, open a second PowerShell window in the same project folder and run:
 
-```sh
-npm run edit
-```
+   ```powershell
+   npm.cmd run edit
+   ```
 
-The [update interface](http://127.0.0.1:4322/) is available while the editor is running. Save and publish updates the portfolio data, rebuilds the local preview, and pushes the portfolio JSON to GitHub on `origin/main`. Vercel deploys from the connected GitHub branch. The editor uses your existing Git credentials and reports local build and GitHub publishing failures separately. Use Publish saved changes to retry from the saved data. Keep unrelated commits synchronized separately. The rebuild prompt includes the current portfolio content.
+4. Open the [update interface](http://127.0.0.1:4322/), or paste `SohitUpdateSiteUnlock` into the search box on the local website. The direct editor link only needs the editor process running.
+
+The localhost URLs work while their respective processes are running. Processes started in a ChatGPT or Codex tool session can stop when that session closes. Start them in your own PowerShell windows and leave those windows open to keep using the site and editor after closing ChatGPT. Press Ctrl+C in either window to stop its server.
+
+Save and publish updates the portfolio data, rebuilds the local preview, and pushes the portfolio JSON to GitHub on `origin/main`. Vercel deploys from the connected GitHub branch. The editor uses your existing Git credentials and reports local build and GitHub publishing failures separately. Use Publish saved changes to retry from the saved data. Keep unrelated commits synchronized separately. The rebuild prompt includes the current portfolio content.
 
 ## Development and deployment
 
