@@ -1,17 +1,30 @@
 const dayMs = 86_400_000;
 const prefix = 'portfolio:visits:';
 
+function storageCredentials() {
+  const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, KV_REST_API_URL, KV_REST_API_TOKEN } = process.env;
+  if (UPSTASH_REDIS_REST_URL && UPSTASH_REDIS_REST_TOKEN) {
+    return { url: UPSTASH_REDIS_REST_URL, token: UPSTASH_REDIS_REST_TOKEN };
+  }
+  if (KV_REST_API_URL && KV_REST_API_TOKEN) {
+    return { url: KV_REST_API_URL, token: KV_REST_API_TOKEN };
+  }
+  return null;
+}
+
 export function analyticsConfigured() {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return storageCredentials() !== null;
 }
 
 async function redis(operation, commands) {
-  const endpoint = new URL('/' + operation, process.env.UPSTASH_REDIS_REST_URL);
+  const credentials = storageCredentials();
+  if (!credentials) throw new Error('Analytics storage is not configured.');
+  const endpoint = new URL('/' + operation, credentials.url);
   if (endpoint.protocol !== 'https:') throw new Error('Analytics storage must use HTTPS.');
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + process.env.UPSTASH_REDIS_REST_TOKEN,
+      Authorization: 'Bearer ' + credentials.token,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(commands),

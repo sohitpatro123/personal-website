@@ -397,12 +397,13 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .entry-tech-stack li, .answer-card .entry-tech-stack li + li {
   margin: 0;
   padding: .3rem .45rem;
-  color: #d1d6e2;
+  color: #fff;
   font-size: .86rem;
   font-weight: 600;
 }
 @media (hover: hover) {
-  :is(.toolkit-list, .entry-tech-stack) li:hover { outline: 1px solid currentColor; outline-offset: -1px; }
+  .toolkit-list li:hover { outline: 1px solid currentColor; outline-offset: -1px; }
+  .entry-tech-stack li:hover { background-color: #4b4b4b; }
 }
 
 .text-button {
