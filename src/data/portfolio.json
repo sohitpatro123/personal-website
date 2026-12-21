@@ -83,11 +83,11 @@
       "id": "housing",
       "title": "Undergraduate Researcher (Data Science)",
       "location": "Columbus, OH",
-      "date": "Jan. 2026 – May 2026",
+      "date": "JAN 2026 – MAY 2026",
       "details": [
         "Analyzed post-disaster residential mobility of manufactured-housing residents after Hurricane Michael, cleaning and analyzing datasets of up to 10M rows × 65 columns in R.",
         "Built a reproducible R (dplyr) cleaning pipeline that filtered a statewide Florida consumer file by 2010 Census county code to the 12 hurricane-impacted counties, standardized FIPS codes, merged county names, removed duplicates and empty columns, yielding 400,000+ clean household records.",
-        "Developed automated scripts to join 2018 and 2019 records based on household ID for 51 state files (50 states + DC), reducing each table to key fields to detect movement between tracts, counties, and states for migration-rate and destination analysis."
+        "Developed automated scripts to join 2018 and 2019 records based on household ID for 51 state files (50 states and DC), reducing each table to key fields to detect movement between tracts, counties, and states for migration-rate and destination analysis."
       ],
       "hideIcon": true,
       "organization": "Department of Civil Engineering, OSU",
@@ -95,7 +95,8 @@
       "techStack": [
         "R",
         "dplyr"
-      ]
+      ],
+      "links": []
     },
     {
       "id": "robot",
