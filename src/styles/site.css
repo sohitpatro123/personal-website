@@ -376,6 +376,9 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .stack-intro { color: #c5ccda; max-width: 36rem; line-height: 1.55; }
 .toolkit-list {
   display: grid;
+  width: min(100%, 52rem);
+  margin-inline: auto;
+  text-align: center;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: clamp(1rem, 3vw, 3rem);
   list-style: none;
@@ -401,7 +404,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 .entry-tech-stack li, .answer-card .entry-tech-stack li + li {
   margin: 0;
-  padding: .3rem 1.65rem;
+  padding: .3rem 2.15rem;
   color: #fff;
   font-size: .86rem;
   font-weight: 600;
@@ -512,7 +515,6 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .contact-links a { display: inline-block; padding-block: .32rem; font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 400; letter-spacing: -.025em; text-underline-offset: .21em; text-decoration: none; }
 .composer { padding-top: clamp(2.2rem, 6.6vw, 6.7rem); }
 .question-form {
-  --glass-blur: 14px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

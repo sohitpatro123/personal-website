@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/bricolage-grotesque';
+import Analytics from '@vercel/analytics/astro';
 import '../styles/site.css';
 import { contacts, formatPortfolioDate, honors, metadataFor, profile, sections, toolkit } from '../data/portfolio';
 
@@ -255,6 +256,7 @@ const educationMarks: Record<string, string> = {
       </footer>
     </div>
     {import.meta.env.DEV && <div id="portfolio-review-toolbar"></div>}
+    {import.meta.env.PROD && <Analytics />}
   </body>
 </html>
 
