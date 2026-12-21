@@ -4,11 +4,17 @@ import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { publishPortfolio } from './publish-portfolio.mjs';
+import { analyticsConfigured, visitorAnalytics } from './visitor-analytics.mjs';
 
 const port = 4322;
 const host = `127.0.0.1:${port}`;
 const origin = `http://${host}`;
 const workspace = new URL('../', import.meta.url);
+try {
+  process.loadEnvFile(fileURLToPath(new URL('.env.local', workspace)));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 const dataFile = new URL('src/data/portfolio.json', workspace);
 const buildMarker = new URL('.astro/portfolio-last-build', workspace);
 const bodyLimit = 96_000;
@@ -70,6 +76,11 @@ function field(value, limit = 160, required = false) {
   return text;
 }
 
+function optionalField(value, limit) {
+  const text = field(value, limit);
+  return /^n\/?a$/i.test(text) ? '' : text;
+}
+
 function linkFor(link, contact = false) {
   const label = field(link.label, 60, true);
   const href = field(link.href, 2048, true);
@@ -93,7 +104,7 @@ function recordFor(section, value, original) {
   const descriptionText = typeof value.description === 'string'
     ? value.description
     : [field(value.summary, 4000), field(value.details, 8000).split(/\r?\n/).filter(Boolean).map(line => '• ' + line).join('\n')].filter(Boolean).join('\n');
-  const description = field(descriptionText, 8000, true).split(/\r?\n/);
+  const description = optionalField(descriptionText, 8000).split(/\r?\n/);
   const bulletMarker = /^\s*[-•]\s+/;
   const entry = {
     ...original,
@@ -102,7 +113,12 @@ function recordFor(section, value, original) {
     summary: description.filter(line => !bulletMarker.test(line)).join('\n').trim(),
   };
   for (const key of ['organization', 'role', 'date', 'location']) {
-    entry[key] = field(value[key]) || undefined;
+    entry[key] = optionalField(value[key]) || undefined;
+  }
+  if (['experience', 'projects'].includes(section) && typeof value.techStack === 'string') {
+    const tools = optionalField(value.techStack, 2000).split(/[,\n]/)
+      .map(tool => optionalField(tool)).filter(Boolean);
+    entry.techStack = tools.length ? [...new Set(tools)] : undefined;
   }
   const details = description.filter(line => bulletMarker.test(line)).map(line => line.replace(bulletMarker, '').trim()).filter(Boolean);
   entry.details = details.length ? details : undefined;
@@ -110,7 +126,7 @@ function recordFor(section, value, original) {
   return entry;
 }
 
-function update(data, { section, index, value, action }) {
+function update(data, { section, index, position, value, action }) {
   if (!sections.includes(section)) throw new Error('Choose a section.');
   if (section === 'profile') {
     data.profile = recordFor(section, value);
@@ -125,8 +141,13 @@ function update(data, { section, index, value, action }) {
     return;
   }
   const record = recordFor(section, value, list[index]);
-  if (index < 0) list.push(record);
-  else list[index] = record;
+  const lastPosition = list.length - (index < 0 ? 0 : 1);
+  const destination = position ?? (index < 0 ? lastPosition : index);
+  if (!Number.isInteger(destination) || destination < 0 || destination > lastPosition) {
+    throw new Error('Choose a valid display position.');
+  }
+  if (index >= 0) list.splice(index, 1);
+  list.splice(destination, 0, record);
 }
 
 const server = createServer(async (request, response) => {
@@ -144,6 +165,14 @@ const server = createServer(async (request, response) => {
   if (request.method === 'GET' && request.url === '/') {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(editor);
     return;
+  }
+  if (request.method === 'GET' && request.url === '/analytics') {
+    if (!analyticsConfigured()) return send(200, { configured: false });
+    try {
+      return send(200, { configured: true, ...await visitorAnalytics() });
+    } catch {
+      return send(503, { error: 'Visitor analytics are unavailable. Check the storage connection and refresh.' });
+    }
   }
   if (request.url !== '/portfolio') return send(404, {});
   try {

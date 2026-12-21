@@ -9,6 +9,7 @@ export interface PortfolioEntry {
   summary: string;
   details?: string[];
   role?: string;
+  techStack?: string[];
   links?: { label: string; href: string }[];
   hideIcon?: boolean;
   model?: 'housing' | 'robot' | 'memo';

@@ -150,6 +150,11 @@ const educationMarks: Record<string, string> = {
                           )}
                           {entry.summary && <p class="entry-summary">{entry.summary}</p>}
                           {entry.details?.length && <ul class="entry-description">{entry.details.map(detail => <li>{detail}</li>)}</ul>}
+                          {entry.techStack?.length && (
+                            <ul class="entry-tech-stack" aria-label="Tech stack used">
+                              {entry.techStack.map(tool => <li>{tool}</li>)}
+                            </ul>
+                          )}
                           {entry.links?.map((link) => <a class="entry-link" href={link.href}>{link.label}</a>)}
                         </div>
                         {entry.model && (
@@ -246,6 +251,7 @@ const educationMarks: Record<string, string> = {
           </form>
         </section>
         </div>
+        <p class="site-copyright">Visit analytics may record your IP address, visit time, and approximate location for 30-day reporting.</p>
         <p class="site-copyright">© <span id="copyright-year">{new Date().getFullYear()}</span> Sohit Patro. All rights reserved.</p>
       </footer>
     </div>
@@ -260,6 +266,9 @@ const educationMarks: Record<string, string> = {
   import '../scripts/carousel';
   import '../scripts/settings';
   import '../scripts/contact';
+  if (location.protocol === 'https:' && navigator.doNotTrack !== '1') {
+    void fetch('/api/visit', { method: 'POST', keepalive: true }).catch(() => {});
+  }
 
   const copyrightYear = document.getElementById('copyright-year');
   window.addEventListener('pageshow', () => {

@@ -91,7 +91,11 @@
       ],
       "hideIcon": true,
       "organization": "Department of Civil Engineering, OSU",
-      "summary": ""
+      "summary": "",
+      "techStack": [
+        "R",
+        "dplyr"
+      ]
     },
     {
       "id": "robot",
@@ -110,7 +114,11 @@
         }
       ],
       "organization": "Department of Electrical and Computer Engineering, OSU",
-      "summary": ""
+      "summary": "",
+      "techStack": [
+        "Python",
+        "DisMech"
+      ]
     },
     {
       "id": "hackathon",
@@ -129,7 +137,6 @@
     {
       "id": "memo",
       "title": "Suicide Prevention Chatbot",
-      "organization": "HTML, CSS, JavaScript, Django, Twilio",
       "date": "Sept. 2024",
       "details": [
         "Co-developed memo, a full-stack voice-based AI companion for suicide prevention, with a team of 4. Used a Django web app that records speech, transcribes it, generates responses, and replies in audio via text-to-speech using OpenAI Whisper and GPT-4.",
@@ -143,17 +150,31 @@
           "kind": "github"
         }
       ],
-      "summary": ""
+      "summary": "",
+      "role": "Co-developer",
+      "techStack": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Django",
+        "Twilio",
+        "Whisper",
+        "GPT-4"
+      ]
     },
     {
       "id": "heart-risk",
       "title": "Heart Disease Risk Assessor",
-      "organization": "Python, pandas, scikit-learn",
       "date": "Dec. 2025",
       "summary": "",
       "details": [
         "Trained an ML model to predict heart disease risk in Python (pandas, scikit-learn) using the random forest algorithm, reaching 97.087% accuracy on the test set.",
         "Used a reproducible 90/10 train-test split and evaluated with a confusion matrix, obtaining a Type II error rate of 2.91%."
+      ],
+      "techStack": [
+        "Python",
+        "pandas",
+        "scikit-learn"
       ]
     },
     {
@@ -164,6 +185,10 @@
         "Programmed a Mastermind game in Python with an emoji-based interface instead of a GUI, so it runs in any IDE with no extra dependencies.",
         "Designed and coded volunteering and sustainability websites featuring a badge system and a chatbot, respectively.",
         "Built a 2-level ball maze game in Unity."
+      ],
+      "techStack": [
+        "Python",
+        "Unity"
       ]
     }
   ],

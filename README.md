@@ -26,3 +26,9 @@ The [update interface](http://127.0.0.1:4322/) is available while the editor is 
 - Use `npm run dev` for Astro’s development server with live reload.
 - Use `npm run check` for the Astro and TypeScript checks.
 - Use `npm run build` to generate the static site in `dist/`. Deploy that directory to your static host to make the site available online.
+
+## Visitor analytics
+
+The local editor shows visits and distinct IP addresses over the last 30 days. IP-based counts are approximate. Shared connections can group visitors, and changing IP addresses can count the same person more than once. Location comes from Vercel’s IP geolocation headers.
+
+Connect a private Upstash Redis database to the Vercel project and configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for Production. Redeploy after configuring those variables. For the local editor, put the same two variables in an untracked `.env.local` file and restart `npm run edit`. A Redis read-only REST token can be used locally. Use a dedicated analytics database. The collector ignores preview deployments and respects the browser’s Do Not Track and Global Privacy Control headers. The editor reports a rolling 30-day window, and daily records expire within 31 days.
