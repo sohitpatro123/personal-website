@@ -261,7 +261,15 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
-    .site-footer { animation-name: footer-zoom; }
+    .site-footer {
+      animation-name: footer-zoom;
+      view-timeline-name: --footer-view;
+    }
+    .email-composer {
+      animation: footer-contact-fade linear both;
+      animation-timeline: --footer-view;
+      animation-range: entry 0% exit 100%;
+    }
   }
 }
 @keyframes section-zoom {
@@ -271,6 +279,10 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 @keyframes footer-zoom {
   0%, 100% { scale: .88; }
   24%, 76% { scale: 1; }
+}
+@keyframes footer-contact-fade {
+  0%, 100% { opacity: .25; }
+  24%, 76% { opacity: 1; }
 }
 .section-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .section-title { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1; letter-spacing: -.055em; }
@@ -524,8 +536,9 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   padding: clamp(.36rem, .7vw, .52rem) clamp(.39rem, .7vw, .61rem) clamp(.36rem, .7vw, .52rem) clamp(1rem, 2.3vw, 1.78rem);
   border-radius: 99rem;
 }
-.question-form:has(input:focus)::before {
-  box-shadow: var(--glass-rim), inset 0 0 0 1px rgb(255 255 255 / .40);
+.question-form:has(input:focus) { scale: 1.035; }
+@media (prefers-reduced-motion: no-preference) {
+  .question-form { transition: scale 160ms ease-out; }
 }
 .question-form input {
   width: 100%;
