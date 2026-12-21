@@ -212,8 +212,40 @@ const input = document.querySelector<HTMLInputElement>('#question-input');
 const fact = document.querySelector<HTMLElement>('#question-fact');
 const send = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 const reset = document.querySelector<HTMLButtonElement>('#reset-answer');
+const navSearch = document.querySelector<HTMLButtonElement>('.nav-search-toggle');
+const navPanel = document.getElementById('nav-search-panel');
+const navClose = navPanel?.querySelector<HTMLButtonElement>('.nav-search-close');
 
-if (experienceView && answerView && answerTitle && answerIntro && answerResults && questionHome && composer && form && input && fact && send && reset) {
+if (experienceView && answerView && answerTitle && answerIntro && answerResults && questionHome && composer && form && input && fact && send && reset && navSearch && navPanel && navClose) {
+  const closeNavSearch = () => {
+    if (navPanel.hidden) return;
+    composer.append(form);
+    form.classList.add('liquid-glass');
+    composer.hidden = false;
+    navPanel.hidden = true;
+    navSearch.setAttribute('aria-expanded', 'false');
+  };
+
+  navSearch.addEventListener('click', () => {
+    form.classList.remove('liquid-glass');
+    navPanel.insertBefore(form, navClose);
+    composer.hidden = true;
+    navPanel.hidden = false;
+    navSearch.setAttribute('aria-expanded', 'true');
+    input.focus({ preventScroll: true });
+  });
+  const returnToSearchButton = () => {
+    closeNavSearch();
+    navSearch.focus({ preventScroll: true });
+  };
+  navClose.addEventListener('click', returnToSearchButton);
+  navPanel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      returnToSearchButton();
+    }
+  });
+
   const showFact = (previous?: string) => {
     const choices = portfolioFacts.filter((candidate) => candidate !== previous);
     const next = choices[Math.floor(Math.random() * choices.length)];
@@ -242,6 +274,7 @@ if (experienceView && answerView && answerTitle && answerIntro && answerResults 
 
   const showAnswer = (question: string) => {
     const answer = compose(question);
+    closeNavSearch();
     answerTitle.textContent = answer.title;
     answerIntro.textContent = answer.intro;
     answerIntro.toggleAttribute('data-fallback', answer.isFallback === true);
@@ -276,6 +309,7 @@ if (experienceView && answerView && answerTitle && answerIntro && answerResults 
   });
 
   document.addEventListener('show-portfolio', () => {
+    closeNavSearch();
     if (composer.parentElement !== questionHome) questionHome.append(composer);
     answerView.hidden = true;
     experienceView.hidden = false;

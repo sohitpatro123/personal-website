@@ -580,6 +580,26 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   padding: 0;
 }
 .send-question svg { width: 1.34rem; height: 1.34rem; }
+.site-bar :is(.nav-search-toggle, .nav-search-close) {
+  flex: none;
+  width: 2.65rem;
+  padding-inline: 0;
+}
+.nav-search-toggle svg, .nav-search-close svg { width: 1.2rem; height: 1.2rem; }
+.nav-glass:has(.nav-search-panel:not([hidden])) > .glass-control { display: none; }
+.nav-search-panel {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  width: min(28rem, calc(100vw - clamp(2rem, 10vw, 10rem) - 1rem));
+}
+.nav-search-panel .question-form {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  scale: none;
+}
+.nav-search-panel .send-question { width: 2.65rem; }
 @media (min-width: 70rem) {
   .hero-feature { position: relative; z-index: 2; width: calc(100% + clamp(4rem, 8.4vw, 7rem)); }
   .hero-gallery:focus-within { z-index: 3; }
@@ -661,15 +681,25 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   .nav-icon { display: block; }
   [data-carousel] { --carousel-inset: 5%; }
 }
-@media (max-width: 29rem) {
+@media (max-width: 32rem) {
   .nav-glass { gap: .18rem; padding: .26rem; }
   .site-bar .glass-control { padding-inline: clamp(.6rem, 3vw, .9rem); font-size: .74rem; }
+}
+@media (max-width: 29rem) {
   .hero-card h1 { font-size: clamp(2.72rem, 11vw, 4.1rem); }
   .stamp-paper { padding: .32rem; }
   .entry { grid-template-columns: 1.85rem minmax(0, 1fr); gap: .45rem .55rem; }
   .entry-icon { width: 1.85rem; height: 1.85rem; }
   .entry-icon.education-mark { width: 2.05rem; height: 2.05rem; margin-top: -.1rem; }
   #ohio-state .education-mark { width: 1.93rem; height: 1.93rem; margin-top: -.04rem; }
+}
+@media (max-width: 26rem) {
+  .site-bar .glass-control { padding-inline: .44rem; }
+  .site-bar :is(.nav-search-toggle, .nav-search-close) { padding-inline: 0; }
+}
+@media (max-width: 22rem) {
+  .site-bar .glass-control { padding-inline: .28rem; font-size: .64rem; }
+  .site-bar :is(.nav-search-toggle, .nav-search-close) { width: 2.25rem; padding-inline: 0; }
 }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   .hero-feature { width: auto; }
