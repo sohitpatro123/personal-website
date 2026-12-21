@@ -421,6 +421,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 @media (hover: hover) and (prefers-reduced-transparency: no-preference) {
   .entry-tech-stack li:hover {
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
     -webkit-backdrop-filter: blur(28px);
     backdrop-filter: blur(28px);
   }

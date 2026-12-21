@@ -267,13 +267,7 @@ const educationMarks: Record<string, string> = {
   import '../scripts/carousel';
   import '../scripts/settings';
   import '../scripts/contact';
-  if (location.protocol === 'https:' && navigator.doNotTrack !== '1') {
-    const codexReview = new URLSearchParams(location.search).get('analytics_review') === 'codex';
-    void fetch('/api/visit', {
-      method: 'POST', keepalive: true,
-      headers: codexReview ? { 'X-Portfolio-Review': 'codex' } : undefined,
-    }).catch(() => {});
-  }
+  import '../scripts/visit-analytics';
 
   const copyrightYear = document.getElementById('copyright-year');
   window.addEventListener('pageshow', () => {

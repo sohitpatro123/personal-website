@@ -4,7 +4,7 @@ import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { publishPortfolio } from './publish-portfolio.mjs';
-import { analyticsConfigured, visitorAnalytics } from './visitor-analytics.mjs';
+import { analyticsConfigured, visitorAnalytics, visitHistoryCsv } from './visitor-analytics.mjs';
 
 const port = 4322;
 const host = `127.0.0.1:${port}`;
@@ -164,6 +164,26 @@ const server = createServer(async (request, response) => {
   }
   if (request.method === 'GET' && request.url === '/') {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(editor);
+    return;
+  }
+  if (request.method === 'GET' && /^\/analytics\.csv(?:\?|$)/.test(request.url)) {
+    if (!analyticsConfigured()) return send(503, { error: 'Analytics storage is not configured.' });
+    const query = new URLSearchParams(request.url.split('?')[1]);
+    let timeZone;
+    try {
+      timeZone = new Intl.DateTimeFormat('en', { timeZone: query.get('timeZone') ?? undefined }).resolvedOptions().timeZone;
+    } catch {
+      return send(400, { error: 'Unknown time zone.' });
+    }
+    try {
+      const csv = await visitHistoryCsv(query.get('excludeCodex') === '1', timeZone);
+      response.writeHead(200, {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="portfolio-visit-history.csv"',
+      }).end(csv);
+    } catch {
+      send(503, { error: 'Could not export visit history.' });
+    }
     return;
   }
   const analyticsRequest = request.method === 'GET' && /^\/analytics(?:\?|$)/.test(request.url);
