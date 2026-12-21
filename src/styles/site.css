@@ -419,11 +419,15 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   font-size: .76rem;
   font-weight: 600;
 }
-@media (prefers-reduced-transparency: no-preference) {
+@media (hover: none), (pointer: coarse) {
   .entry-tech-stack li {
-    -webkit-backdrop-filter: blur(28px);
-    backdrop-filter: blur(28px);
+    background-color: rgb(255 255 255 / .14);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18);
   }
+}
+.entry-tech-stack li {
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
 }
 @media (hover: hover) and (prefers-reduced-transparency: no-preference) {
   .entry-tech-stack li:hover {
@@ -683,8 +687,10 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass { --panel-tint: #192131; }
+  .entry-tech-stack li { background-color: #292d34; }
   .site-shell :is(.glass-control, button:not(.photo-stamp), summary) { --glass-fill: #192131; }
-  .liquid-glass::after, .liquid-glass[data-glass-optic]::after, .site-shell :is(.glass-control, button, summary) {
+  .liquid-glass::after, .liquid-glass[data-glass-optic]::after,
+  .site-shell :is(.glass-control, button, summary), .entry-tech-stack li {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
