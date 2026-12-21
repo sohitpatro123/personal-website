@@ -1,4 +1,5 @@
 import { isIP } from 'node:net';
+import Bowser from 'bowser';
 import { analyticsConfigured, recordVisit } from '../scripts/visitor-analytics.mjs';
 
 function locationHeader(value) {
@@ -16,10 +17,21 @@ export default async function handler(request, response) {
 
   const ip = headers['x-vercel-forwarded-for'];
   if (typeof ip !== 'string' || !isIP(ip)) return response.status(204).end();
-  const location = ['x-vercel-ip-city', 'x-vercel-ip-country-region', 'x-vercel-ip-country']
-    .map(name => locationHeader(headers[name])).filter(Boolean).join(', ');
+  const city = locationHeader(headers['x-vercel-ip-city']);
+  const region = locationHeader(headers['x-vercel-ip-country-region']);
+  const country = locationHeader(headers['x-vercel-ip-country']);
+  const location = [city, region, country].filter(Boolean).join(', ');
+  const userAgent = headers['user-agent'];
+  const client = typeof userAgent === 'string' && userAgent.trim()
+    ? Bowser.parse(userAgent.slice(0, 1024)) : null;
   try {
-    await recordVisit(ip, location);
+    await recordVisit(ip, location, {
+      city, region, country,
+      device: client?.platform.type,
+      os: client?.os.name,
+      browser: client?.browser.name,
+      source: headers['x-portfolio-review'] === 'codex' ? 'codex' : undefined,
+    });
     return response.status(204).end();
   } catch {
     return response.status(503).end();

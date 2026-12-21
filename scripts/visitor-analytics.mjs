@@ -58,23 +58,68 @@ async function redis(operation, commands) {
   return results.map(item => item.result);
 }
 
-export async function recordVisit(ip, location, now = Date.now()) {
+export async function recordVisit(ip, location, attributes) {
+  const now = Date.now();
   const day = Math.floor(now / dayMs);
   const legacyKeys = Array.from({ length: 31 }, (_, i) => prefix + (day - i));
   const keys = [historyKey, visitorsKey, migrationKey, ...legacyKeys];
   await redis('pipeline', [
-    ['EVAL', appendVisit, keys.length, ...keys, JSON.stringify({ ip, time: new Date(now).toISOString(), location }), ip],
+    ['EVAL', appendVisit, keys.length, ...keys, JSON.stringify({ ...attributes, ip, time: new Date(now).toISOString(), location }), ip],
   ]);
 }
 
-export async function visitorAnalytics(offset = 0) {
-  const [uniqueVisitors, visits, rows] = await redis('pipeline', [
-    ['SCARD', visitorsKey],
-    ['LLEN', historyKey],
-    ['LRANGE', historyKey, offset, offset + pageSize - 1],
-  ]);
-  return {
-    uniqueVisitors, visits, recent: rows.map(row => JSON.parse(row)),
-    nextOffset: offset + rows.length < visits ? offset + rows.length : null,
-  };
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+const dimensions = ['device', 'os', 'browser', 'country', 'region', 'city'];
+
+function visitCategories(visit) {
+  const parts = (visit.location ?? '').split(', ');
+  const lastPart = parts.at(-1);
+  const legacyCountry = /^[A-Z]{2}$/.test(lastPart) ? parts.pop() : '';
+  const legacyRegion = parts.length > 1 || /^[A-Z0-9]{1,3}$/.test(parts[0]) ? parts.pop() : '';
+  const code = visit.country ?? legacyCountry;
+  const regionCode = visit.region ?? legacyRegion;
+  const cityName = visit.city ?? parts.join(', ');
+  return [
+    visit.device ? visit.device[0].toUpperCase() + visit.device.slice(1) : '',
+    visit.os,
+    visit.browser,
+    /^[A-Z]{2}$/.test(code) ? countryNames.of(code) : '',
+    regionCode && [regionCode, code].filter(Boolean).join(', '),
+    cityName && [cityName, regionCode, code].filter(Boolean).join(', '),
+  ];
+}
+
+export async function visitorAnalytics(offset = 0, excludeCodex = false) {
+  const [count] = await redis('pipeline', [['LLEN', historyKey]]);
+  const unique = new Set();
+  const tallies = dimensions.map(() => new Map());
+  const recent = [];
+  let visits = 0;
+  let codexVisits = 0;
+  for (let index = 0; index < count; index += 500) {
+    // Negative indexes keep the snapshot stable if a new visit is prepended.
+    const [rows] = await redis('pipeline', [
+      ['LRANGE', historyKey, index - count, Math.min(index + 499, count - 1) - count],
+    ]);
+    for (const row of rows) {
+      const visit = JSON.parse(row);
+      if (visit.source === 'codex') {
+        codexVisits++;
+        if (excludeCodex) continue;
+      }
+      if (visits >= offset && recent.length < pageSize) recent.push(visit);
+      visits++;
+      unique.add(visit.ip);
+      visitCategories(visit).forEach((category, index) => {
+        const label = category || 'Unknown';
+        const tally = tallies[index];
+        tally.set(label, (tally.get(label) ?? 0) + 1);
+      });
+    }
+  }
+  const breakdowns = Object.fromEntries(dimensions.map((dimension, index) => [
+    dimension, [...tallies[index]].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)),
+  ]));
+  return { uniqueVisitors: unique.size, visits, codexVisits, breakdowns, recent,
+    nextOffset: offset + recent.length < visits ? offset + recent.length : null };
 }

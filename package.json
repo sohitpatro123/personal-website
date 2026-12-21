@@ -13,16 +13,17 @@
     "@fontsource-variable/bricolage-grotesque": "^5.2.0",
     "@vercel/analytics": "^2.0.1",
     "astro": "^5.18.0",
+    "bowser": "^2.15.1",
     "three": "^0.181.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
     "@types/three": "^0.181.0",
     "agentation": "^3.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
     "typescript": "^5.8.3"
   }
 }

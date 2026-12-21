@@ -166,13 +166,14 @@ const server = createServer(async (request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(editor);
     return;
   }
-  const analyticsRequest = request.method === 'GET' && /^\/analytics(?:\?offset=\d+)?$/.test(request.url);
+  const analyticsRequest = request.method === 'GET' && /^\/analytics(?:\?|$)/.test(request.url);
   if (analyticsRequest) {
     if (!analyticsConfigured()) return send(200, { configured: false });
-    const offset = Number(request.url.split('=')[1] ?? 0);
-    if (!Number.isSafeInteger(offset) || offset > Number.MAX_SAFE_INTEGER - 50) return send(400, { error: 'Invalid offset.' });
+    const query = new URLSearchParams(request.url.split('?')[1]);
+    const offset = Number(query.get('offset') ?? 0);
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - 50) return send(400, { error: 'Invalid offset.' });
     try {
-      return send(200, { configured: true, ...await visitorAnalytics(offset) });
+      return send(200, { configured: true, ...await visitorAnalytics(offset, query.get('excludeCodex') === '1') });
     } catch {
       return send(503, { error: 'Visitor analytics are unavailable. Check the storage connection and refresh.' });
     }
