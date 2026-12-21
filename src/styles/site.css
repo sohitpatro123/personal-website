@@ -421,7 +421,11 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 @media (hover: hover) and (prefers-reduced-transparency: no-preference) {
   .entry-tech-stack li:hover {
-    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    --tech-corner-cut: 2px;
+    clip-path: polygon(var(--tech-corner-cut) 0, calc(100% - var(--tech-corner-cut)) 0,
+      100% var(--tech-corner-cut), 100% calc(100% - var(--tech-corner-cut)),
+      calc(100% - var(--tech-corner-cut)) 100%, var(--tech-corner-cut) 100%,
+      0 calc(100% - var(--tech-corner-cut)), 0 var(--tech-corner-cut));
     -webkit-backdrop-filter: blur(28px);
     backdrop-filter: blur(28px);
   }
