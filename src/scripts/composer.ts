@@ -97,6 +97,18 @@ function makeCard(entry: PortfolioEntry, showTitle = true): HTMLElement {
     article.append(context);
   }
 
+  if (entry.techStack?.length) {
+    const tools = document.createElement('ul');
+    tools.className = 'entry-tech-stack';
+    tools.setAttribute('aria-label', 'Tech stack used');
+    for (const technology of entry.techStack) {
+      const item = document.createElement('li');
+      item.textContent = technology;
+      tools.append(item);
+    }
+    article.append(tools);
+  }
+
   const summary = document.createElement('p');
   summary.textContent = entry.summary;
   if (entry.summary) article.append(summary);
@@ -110,18 +122,6 @@ function makeCard(entry: PortfolioEntry, showTitle = true): HTMLElement {
       details.append(item);
     }
     article.append(details);
-  }
-
-  if (entry.techStack?.length) {
-    const tools = document.createElement('ul');
-    tools.className = 'entry-tech-stack';
-    tools.setAttribute('aria-label', 'Tech stack used');
-    for (const technology of entry.techStack) {
-      const item = document.createElement('li');
-      item.textContent = technology;
-      tools.append(item);
-    }
-    article.append(tools);
   }
   for (const link of entry.links ?? []) article.append(makeLink(link.label, link.href));
   return article;

@@ -149,13 +149,13 @@ const educationMarks: Record<string, string> = {
                               {entry.date && <span class="entry-date">{formatPortfolioDate(entry.date)}</span>}
                             </p>
                           )}
-                          {entry.summary && <p class="entry-summary">{entry.summary}</p>}
-                          {entry.details?.length && <ul class="entry-description">{entry.details.map(detail => <li>{detail}</li>)}</ul>}
                           {entry.techStack?.length && (
                             <ul class="entry-tech-stack" aria-label="Tech stack used">
                               {entry.techStack.map(tool => <li>{tool}</li>)}
                             </ul>
                           )}
+                          {entry.summary && <p class="entry-summary">{entry.summary}</p>}
+                          {entry.details?.length && <ul class="entry-description">{entry.details.map(detail => <li>{detail}</li>)}</ul>}
                           {entry.links?.map((link) => <a class="entry-link" href={link.href}>{link.label}</a>)}
                         </div>
                         {entry.model && (

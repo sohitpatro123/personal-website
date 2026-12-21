@@ -333,7 +333,8 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 .entry-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; margin-top: .24rem; font-size: .88rem; }
 .entry-location { color: #bac0cc; }
 .entry-date { font-size: .78rem; font-weight: 700; }
-.entry-meta + .entry-summary, .entry-context + .entry-summary, .answer-card .entry-context + p { margin-top: .65rem; }
+.entry-meta + .entry-summary, .entry-context + .entry-summary, .entry-tech-stack + .entry-summary,
+.answer-card :is(.entry-context, .entry-tech-stack) + p { margin-top: .65rem; }
 .entry-summary { max-width: 47rem; font-size: 1rem; white-space: pre-line; }
 .entry-description, .answer-card ul { padding-inline-start: 1.2rem; margin: .75rem 0 .2rem; font-size: 1rem; }
 .entry-summary, .entry-description, .answer-card > p:not(.entry-meta, .entry-context) { font-weight: 400; }
