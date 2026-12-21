@@ -1,5 +1,25 @@
 const dayMs = 86_400_000;
 const prefix = 'portfolio:visits:';
+const historyKey = prefix + 'history';
+const visitorsKey = prefix + 'unique';
+const migrationKey = prefix + 'legacy-imported';
+const pageSize = 50;
+const appendVisit = `
+  if redis.call('EXISTS', KEYS[3]) == 0 then
+    for i = 4, #KEYS do
+      local oldVisits = redis.call('LRANGE', KEYS[i], 0, -1)
+      for _, row in ipairs(oldVisits) do
+        local visit = cjson.decode(row)
+        redis.call('RPUSH', KEYS[1], row)
+        redis.call('SADD', KEYS[2], visit.ip)
+      end
+    end
+    redis.call('SET', KEYS[3], '1')
+  end
+  redis.call('LPUSH', KEYS[1], ARGV[1])
+  redis.call('SADD', KEYS[2], ARGV[2])
+  return 1
+`;
 
 function storageCredentials() {
   const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, KV_REST_API_URL, KV_REST_API_TOKEN } = process.env;
@@ -40,33 +60,21 @@ async function redis(operation, commands) {
 
 export async function recordVisit(ip, location, now = Date.now()) {
   const day = Math.floor(now / dayMs);
-  const key = prefix + day;
-  await redis('multi-exec', [
-    ['LPUSH', key, JSON.stringify({ ip, time: new Date(now).toISOString(), location })],
-    ['EXPIREAT', key, (day + 31) * 86_400],
+  const legacyKeys = Array.from({ length: 31 }, (_, i) => prefix + (day - i));
+  const keys = [historyKey, visitorsKey, migrationKey, ...legacyKeys];
+  await redis('pipeline', [
+    ['EVAL', appendVisit, keys.length, ...keys, JSON.stringify({ ip, time: new Date(now).toISOString(), location }), ip],
   ]);
 }
 
-export async function visitorAnalytics(now = Date.now()) {
-  const day = Math.floor(now / dayMs);
-  const cutoff = now - 30 * dayMs;
-  const visitors = new Set();
-  const recent = [];
-  let visits = 0;
-  const counts = await redis('pipeline', Array.from({ length: 31 }, (_, i) => ['LLEN', prefix + (day - i)]));
-  for (const [i, count] of counts.entries()) {
-    const key = prefix + (day - i);
-    for (let offset = 0; offset < count; offset += 500) {
-      const [rows] = await redis('pipeline', [['LRANGE', key, offset - count, Math.min(offset + 499, count - 1) - count]]);
-      for (const row of rows) {
-        const visit = JSON.parse(row);
-        const time = Date.parse(visit.time);
-        if (time < cutoff || time > now) continue;
-        visits++;
-        visitors.add(visit.ip);
-        if (recent.length < 50) recent.push(visit);
-      }
-    }
-  }
-  return { uniqueVisitors: visitors.size, visits, recent };
+export async function visitorAnalytics(offset = 0) {
+  const [uniqueVisitors, visits, rows] = await redis('pipeline', [
+    ['SCARD', visitorsKey],
+    ['LLEN', historyKey],
+    ['LRANGE', historyKey, offset, offset + pageSize - 1],
+  ]);
+  return {
+    uniqueVisitors, visits, recent: rows.map(row => JSON.parse(row)),
+    nextOffset: offset + rows.length < visits ? offset + rows.length : null,
+  };
 }

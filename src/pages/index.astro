@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/bricolage-grotesque';
 import '../styles/site.css';
-import { contacts, honors, metadataFor, profile, sections, toolkit } from '../data/portfolio';
+import { contacts, formatPortfolioDate, honors, metadataFor, profile, sections, toolkit } from '../data/portfolio';
 
 const emailContact = contacts.find(contact => contact.href.startsWith('mailto:'));
 
@@ -145,7 +145,7 @@ const educationMarks: Record<string, string> = {
                           {(entry.location || entry.date) && (
                             <p class="entry-context">
                               {entry.location && <span class="entry-location">{entry.location}</span>}
-                              {entry.date && <span class="entry-date">{entry.date}</span>}
+                              {entry.date && <span class="entry-date">{formatPortfolioDate(entry.date)}</span>}
                             </p>
                           )}
                           {entry.summary && <p class="entry-summary">{entry.summary}</p>}
@@ -251,7 +251,6 @@ const educationMarks: Record<string, string> = {
           </form>
         </section>
         </div>
-        <p class="site-copyright">Visit analytics may record your IP address, visit time, and approximate location for 30-day reporting.</p>
         <p class="site-copyright">© <span id="copyright-year">{new Date().getFullYear()}</span> Sohit Patro. All rights reserved.</p>
       </footer>
     </div>

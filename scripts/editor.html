@@ -132,13 +132,14 @@
     </div>
     <p id="analytics-status" role="status">Loading visitor analytics…</p>
     <details id="analytics-details" hidden>
-      <summary>Recent visits</summary>
+      <summary>Visit history</summary>
       <div class="analytics-table">
         <table>
           <thead><tr><th scope="col">Visit time</th><th scope="col">IP address</th><th scope="col">Approximate location</th></tr></thead>
           <tbody id="analytics-visits"></tbody>
         </table>
       </div>
+      <button type="button" id="older-visits" hidden>Load older visits</button>
     </details>
   </section>
   <form>
@@ -180,7 +181,7 @@ Contact and question composer
 Inside a single glass contact panel, build an email form with spatro30@gatech.edu as the recipient, an icon-only copy button, Subject and Message inputs, the icon-only paper-plane Send control, a Get in touch heading and links for GitHub, LinkedIn, Devpost and Email. Use the same email address for the Email link and portfolio answers. Fit the address link to its text. Use regular weight by default and bold it only on text hover, press, or visible keyboard focus, with no underline. Use regular weight for the links below Get in touch. Replace the copy icon briefly with a checkmark after a successful copy, without a visible success message. Leave the phone number out of Get in touch. Use a thin focus underline for the fields and show an inline gray message for an empty message. On a valid submission, fly the plane through a loop with its tip pointing along the path, then open the visitor’s mail app with a properly encoded draft. Skip the animation when reduced motion is requested. Place the separate question composer under the contact panel with small, regular-weight gray text and the default prompt “Ask me about my work”. Answer locally from the portfolio JSON, using accurate matching and a clear fallback for unsupported questions. Render its suggestion line in regular weight. Move the same question composer directly below the results while they are open. Use a compact icon-only back button with a left arrow and the accessible name Back. Restore the composer under the contact panel when returning to the portfolio. Center a small copyright line at the bottom with the current year.
 
 Local editor
-Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing, deleting and reordering entries through a one-based Display position selector. Save ordering with the entry. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location, validated links, and a comma-separated tech stack for projects and experience. Omit optional fields entered as NA or N/A. Render technology names in their saved case. On project and experience cards, use white text and show a solid gray rectangle with no border on hover. In the standalone Tech Stack section, use a rectangular outline on hover. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. After a successful local build, commit only the portfolio JSON and push it to origin/main using the local Git credentials, so the connected Vercel project can deploy. Separate GitHub publish status from local build status. Provide a Publish saved changes button for retrying saved changes without saving a draft again. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the local UTC offset. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Show private visitor analytics in the local editor for the last 30 days. Record live requests through a Vercel function using its IP and approximate location headers, and store IP, visit time and location in private Upstash Redis with expiry. Accept the KV_REST_API_URL and KV_REST_API_TOKEN names from the Vercel Marketplace as well as the standard Upstash names. Keep credentials and the read endpoint out of the public site. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
+Create a separate Node.js editor bound to 127.0.0.1:4322, with the portfolio preview at 127.0.0.1:4321. When SohitUpdateSiteUnlock is pasted into the question composer on localhost, open the editor. Treat this phrase as a shortcut for a loopback-only tool. Give the editor sections for Projects, Experience, Education, Home intro, Honors, Tech Stack, Get in touch and Composer facts. Support adding, editing, deleting and reordering entries through a one-based Display position selector. Save ordering with the entry. Support plain paragraphs and bullet lines in a single Description field, plus role, organization, dates, location, validated links, and a comma-separated tech stack for projects and experience. Offer month and year selectors for single dates, ranges, ongoing roles, and expected dates, with a custom option for existing text. Display months in uppercase without periods. Omit optional fields entered as NA or N/A. Render technology names in their saved case. On project and experience cards, use white text and show a solid gray rectangle with no border on hover. Give the labels extra left and right padding. In the standalone Tech Stack section, use a rectangular outline on hover. Allow deletion of the final honor so an empty Honors section hides again. Validate input on the server, never render submitted text as HTML, restrict changes to the editor origin, guard against conflicting edits, write the JSON atomically and rebuild the static site when a save succeeds. After a successful local build, commit only the portfolio JSON and push it to origin/main using the local Git credentials, so the connected Vercel project can deploy. Separate GitHub publish status from local build status. Provide a Publish saved changes button for retrying saved changes without saving a draft again. Display a Website last updated timestamp under the editor heading using the last successful local website build. Include seconds, milliseconds and the local UTC offset. Preserve the timestamp across editor restarts, refresh it after successful rebuilds, and keep it when a build fails. Show private visitor analytics in the local editor for all recorded history, with older visits available in pages. Record live requests through a Vercel function using its IP and approximate location headers, and store IP, visit time and location in private Upstash Redis without automatic expiry. Accept the KV_REST_API_URL and KV_REST_API_TOKEN names from the Vercel Marketplace as well as the standard Upstash names. Keep credentials and the read endpoint out of the public site. Include this copy-ready rebuild prompt and the current saved JSON at the bottom of the editor.
 
 Verification and delivery
 Style the editor in black, white, and neutral grays, with the supplied icon retaining its original colors. Match the Section and Entry dropdowns and their menus to the textboxes in fill, border and corner radius. Keep the chevrons integrated and preserve native keyboard navigation and visible focus states. Place the squircle icon beside View portfolio in its button. Use a rounded outer frame for the rebuild prompt with the scrollbar inset so it cannot cover the corners. Composer facts are optional snippets that cycle through the question field’s placeholder when a visitor presses the arrow with an empty field. Keep “Ask me about my work” as the initial placeholder and use the portfolio content to answer submitted questions.
@@ -211,16 +212,18 @@ const buildTimeFormat = new Intl.DateTimeFormat(navigator.language, {
 });
 let state;
 
-async function loadAnalytics() {
+let nextVisitOffset = null;
+async function loadAnalytics(offset = 0) {
   const status = document.querySelector('#analytics-status');
   const details = document.querySelector('#analytics-details');
   const button = document.querySelector('#refresh-analytics');
   const table = document.querySelector('#analytics-visits');
-  details.hidden = true;
+  const older = document.querySelector('#older-visits');
+  older.disabled = true;
   button.disabled = true;
   status.textContent = 'Loading visitor analytics…';
   try {
-    const response = await fetch('/analytics');
+    const response = await fetch('/analytics?offset=' + offset);
     const analytics = await response.json();
     if (!response.ok) throw new Error(analytics.error);
     if (!analytics.configured) {
@@ -228,23 +231,29 @@ async function loadAnalytics() {
       return;
     }
     const numbers = new Intl.NumberFormat();
-    status.textContent = `Last 30 days · ${numbers.format(analytics.uniqueVisitors)} unique visitors (by IP) · ${numbers.format(analytics.visits)} visits`;
-    table.replaceChildren();
+    status.textContent = `All time · ${numbers.format(analytics.uniqueVisitors)} unique visitors (by IP) · ${numbers.format(analytics.visits)} visits`;
+    if (!offset) table.replaceChildren();
     for (const visit of analytics.recent) {
       const row = table.insertRow();
       for (const value of [buildTimeFormat.format(new Date(visit.time)), visit.ip, visit.location || 'Unavailable']) {
         row.insertCell().textContent = value;
       }
     }
-    details.hidden = !analytics.recent.length;
+    details.hidden = table.rows.length === 0;
+    nextVisitOffset = analytics.nextOffset;
+    older.hidden = nextVisitOffset === null;
   } catch (error) {
     status.textContent = error.message || 'Could not load visitor analytics.';
   } finally {
     button.disabled = false;
+    older.disabled = false;
   }
 }
 
-document.querySelector('#refresh-analytics').onclick = loadAnalytics;
+document.querySelector('#refresh-analytics').onclick = () => loadAnalytics();
+document.querySelector('#older-visits').onclick = () => {
+  if (nextVisitOffset !== null) loadAnalytics(nextVisitOffset);
+};
 loadAnalytics();
 
 function showBuildTime(timestamp) {
@@ -311,6 +320,67 @@ function linkFields(parent, name, label, link) {
   sync();
 }
 
+const monthNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+function dateFields(date = '') {
+  const group = grid();
+  const select = (parent, name, label, options, value) => {
+    const wrapper = document.createElement('label');
+    wrapper.textContent = label;
+    const input = document.createElement('select');
+    input.name = name;
+    for (const [key, text] of options) input.add(new Option(text, key));
+    input.value = value;
+    wrapper.append(input);
+    parent.append(wrapper);
+    return input;
+  };
+  const monthYear = /^([a-z]+)\.?\s+(\d{4})$/i;
+  const expected = /^expected\s+/i.test(date);
+  const [startText, endText] = date.replace(/^expected\s+/i, '').split(/\s+[–—-]\s+/);
+  const start = monthYear.exec(startText);
+  const end = monthYear.exec(endText ?? '');
+  const monthFor = match => match?.[1].slice(0, 3).toUpperCase() ?? '';
+  const parsed = start && monthNames.includes(monthFor(start)) &&
+    (!endText || /^present$/i.test(endText) || (end && monthNames.includes(monthFor(end))));
+  const mode = select(group, 'dateMode', 'Dates', [
+    ['', 'No date'], ['single', 'One month'], ['range', 'Date range'],
+    ['ongoing', 'Ongoing'], ['expected', 'Expected'], ['custom', 'Custom date'],
+  ], !date ? '' : !parsed ? 'custom' : expected ? 'expected' : end ? 'range' : endText ? 'ongoing' : 'single');
+  const year = new Date().getFullYear();
+  const firstYear = Math.min(year - 75, Number(start?.[2] ?? year), Number(end?.[2] ?? year));
+  const lastYear = Math.max(year + 20, Number(start?.[2] ?? year), Number(end?.[2] ?? year));
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => {
+    const value = String(lastYear - i);
+    return [value, value];
+  });
+  const addMonthYear = (name, label, match) => {
+    const month = select(group, name + 'Month', label + ' month',
+      [['', 'Choose month'], ...monthNames.map(value => [value, value])], monthFor(match));
+    const yearSelect = select(group, name + 'Year', label + ' year',
+      [['', 'Choose year'], ...years], match?.[2] ?? '');
+    return [month, yearSelect];
+  };
+  const startInputs = addMonthYear('start', 'Start', start);
+  const endInputs = addMonthYear('end', 'End', end);
+  const custom = field(group, 'date', 'Custom date', parsed ? '' : date);
+  const sync = () => {
+    for (const [inputs, visible] of [
+      [startInputs, !!mode.value && mode.value !== 'custom'],
+      [endInputs, mode.value === 'range'],
+      [[custom], mode.value === 'custom'],
+    ]) {
+      for (const input of inputs) {
+        input.parentElement.hidden = !visible;
+        input.disabled = !visible;
+        input.required = visible;
+      }
+    }
+  };
+  mode.onchange = sync;
+  sync();
+}
+
 function renderFields() {
   const type = section.value;
   const list = state.data[type];
@@ -350,7 +420,7 @@ function renderFields() {
     field(role, 'role', 'Role', item?.role);
     field(role, 'organization', type === 'education' ? 'Organization or subtitle' : 'Organization / company', item?.organization);
     const dates = grid();
-    field(dates, 'date', 'Dates', item?.date).placeholder = 'Jan 2026 – Present';
+    dateFields(item?.date);
     field(dates, 'location', 'Location', item?.location);
     const bullets = item?.details?.map(detail => '• ' + detail).join('\n');
     const description = [item?.summary, bullets].filter(Boolean).join('\n\n');
@@ -387,6 +457,19 @@ async function save(action) {
   const type = section.value;
   const index = Number(entry.value);
   const values = Object.fromEntries(new FormData(form));
+  if (values.dateMode && values.dateMode !== 'custom') {
+    const start = values.startMonth + ' ' + values.startYear;
+    if (values.dateMode === 'range') {
+      const monthIndex = name => monthNames.indexOf(values[name + 'Month']) + Number(values[name + 'Year']) * 12;
+      if (action === 'save' && monthIndex('end') < monthIndex('start')) {
+        message.textContent = 'Choose an end date on or after the start date.';
+        return;
+      }
+      values.date = start + ' – ' + values.endMonth + ' ' + values.endYear;
+    } else if (values.dateMode === 'ongoing') values.date = start + ' – Present';
+    else if (values.dateMode === 'expected') values.date = 'Expected ' + start;
+    else values.date = start;
+  }
   const position = values.position === undefined ? undefined : Number(values.position);
   let value = values;
   if ('text' in values) value = values.text;

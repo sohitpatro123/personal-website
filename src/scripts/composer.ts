@@ -1,4 +1,4 @@
-import { metadataFor, contacts, portfolioFacts, profile, sections, toolkit, type PortfolioEntry } from '../data/portfolio';
+import { metadataFor, formatPortfolioDate, contacts, portfolioFacts, profile, sections, toolkit, type PortfolioEntry } from '../data/portfolio';
 
 interface Topic {
   title: string;
@@ -91,7 +91,7 @@ function makeCard(entry: PortfolioEntry, showTitle = true): HTMLElement {
       if (!entry[field]) continue;
       const detail = document.createElement('span');
       detail.className = 'entry-' + field;
-      detail.textContent = entry[field];
+      detail.textContent = field === 'date' ? formatPortfolioDate(entry[field]) : entry[field];
       context.append(detail);
     }
     article.append(context);

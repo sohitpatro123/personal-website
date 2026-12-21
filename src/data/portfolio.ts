@@ -31,3 +31,8 @@ export const sections: PortfolioSection[] = [
 export function metadataFor(entry: PortfolioEntry) {
   return [entry.role, entry.organization].filter(Boolean).join(' · ');
 }
+
+export function formatPortfolioDate(date: string) {
+  return date.replace(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b\.?(?=\s+\d{4}\b)/gi,
+    (_, month: string) => month.slice(0, 3).toUpperCase());
+}

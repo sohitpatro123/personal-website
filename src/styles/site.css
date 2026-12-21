@@ -396,7 +396,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 .entry-tech-stack li, .answer-card .entry-tech-stack li + li {
   margin: 0;
-  padding: .3rem .45rem;
+  padding: .3rem .8rem;
   color: #fff;
   font-size: .86rem;
   font-weight: 600;
