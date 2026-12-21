@@ -45,7 +45,9 @@ Connect a private Upstash Redis database to the Vercel project for Production. T
 2. Paste these commands:
 
 Set-Location -LiteralPath 'C:\Users\sohit\OneDrive\Desktop\personal-website'
+
 npm.cmd run build
+
 npm.cmd run preview -- --host 127.0.0.1 --port 4321 --strictPort
 
 4. Leave PowerShell open and visit the local website (http://127.0.0.1:4321/). On a fresh checkout, run npm.cmd ci before the build.
