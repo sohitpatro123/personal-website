@@ -551,7 +551,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 .contact-band h2 { font-size: clamp(1.04rem, 1.7vw, 1.3rem); letter-spacing: -.025em; }
 .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem clamp(.68rem, 1.4vw, 1.12rem); padding: 0; list-style: none; }
-.contact-links a { display: inline-block; padding-block: .32rem; font-size: clamp(.96rem, 1.63vw, 1.24rem); font-weight: 400; letter-spacing: -.025em; text-underline-offset: .21em; text-decoration: none; }
+.contact-links a { display: inline-block; padding-block: .32rem; font-size: clamp(.96rem, 1.63vw, 1.24rem); font-weight: 400; letter-spacing: -.025em; text-decoration: none; }
 .composer { padding-top: clamp(2.2rem, 6.6vw, 6.7rem); }
 .question-form {
   display: grid;
@@ -594,7 +594,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
 }
 @media (hover: hover) {
   :is(.glass-control, .site-shell button:not(.photo-stamp), .site-shell summary):hover { background-color: var(--glass-hover); }
-  .contact-links a:hover { text-decoration: underline; }
+  .contact-links a:hover { scale: 1.06; }
   .photo-stamp:enabled:hover { z-index: 3; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
@@ -615,6 +615,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   .hero-card::before { animation: chromatic-edge 650ms cubic-bezier(.23, 1, .32, 1) both; }
   .model-preview:not([hidden]), #answer-results > :first-child { animation: appear 170ms ease-out both; }
   :is(.glass-control, .site-shell button:not(.photo-stamp), .site-shell summary) { transition: background-color 125ms ease-out, scale 150ms ease-out; }
+  .contact-links a { transition: scale 150ms ease-out; }
   :is(.glass-control, .site-shell button:enabled, .site-shell summary):active { scale: .96; }
   .photo-stamp { transition: translate 150ms ease-out, rotate 150ms ease-out, scale 150ms ease-out; }
   @media (hover: hover) {
