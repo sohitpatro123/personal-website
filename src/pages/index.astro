@@ -46,9 +46,9 @@ const educationMarks: Record<string, string> = {
     </script>
   </head>
   <body>
-    <div class="wallpaper-reflection" aria-hidden="true"></div>
+    <div class="wallpaper-reflection" aria-hidden="true"><div class="reflection-light"></div></div>
     <svg class="hero-optics" aria-hidden="true" focusable="false" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
-      <defs id="glass-definitions">
+      <defs>
         <clipPath id="photo-stamp-edge" clipPathUnits="objectBoundingBox">
           <path d={stampOutline} transform="scale(.0033333333 .0045454545)" />
         </clipPath>
@@ -77,8 +77,10 @@ const educationMarks: Record<string, string> = {
         </nav>
       </header>
 
+      {/* Each tab's target is a plain wrapper. Sections zoom as they scroll, and a zoomed target makes the browser land in the wrong place. */}
       <main id="main">
-        <section class="hero" id="top" aria-labelledby="hero-name">
+        <div id="top">
+        <section class="hero" aria-labelledby="hero-name">
           <div class="hero-feature">
             <div class="hero-card liquid-glass" data-component="hero-introduction">
               <h1 id="hero-name">{profile.name}</h1>
@@ -86,7 +88,7 @@ const educationMarks: Record<string, string> = {
             </div>
           </div>
           <aside class="hero-gallery" aria-labelledby="gallery-title">
-            <h2 id="gallery-title">Atlanta, Georgia</h2>
+            <h2 id="gallery-title">Based in Atlanta, Georgia</h2>
             <div class="stamp-grid">
               {photos.map((photo, index) => (
                 <button class="photo-stamp" type="button" data-photo-value={photo.id} data-photo-label={photo.label} aria-label={`Bring the ${photo.label} stamp forward`} aria-pressed={index === 0 ? 'true' : 'false'} disabled>
@@ -100,6 +102,7 @@ const educationMarks: Record<string, string> = {
             <p class="sr-only" id="photo-caption" aria-live="polite">{photos[0].label}</p>
           </aside>
         </section>
+        </div>
 
         <div class="content-layout">
           <span id="resume" class="sr-only" aria-hidden="true"></span>
@@ -110,7 +113,8 @@ const educationMarks: Record<string, string> = {
               const itemName = section.id === 'projects' ? 'project' : 'experience';
               const trackId = carousel ? `${section.id}-track` : undefined;
               return (
-              <section class="resume-section" id={section.id} aria-labelledby={`${section.id}-title`} data-carousel={carousel ? '' : undefined}>
+              <div id={section.id}>
+              <section class="resume-section" aria-labelledby={`${section.id}-title`} data-carousel={carousel ? '' : undefined}>
                 <div class="section-header">
                   <h3 class="section-title" id={`${section.id}-title`}>{section.title}</h3>
                   {carousel && (
@@ -171,19 +175,24 @@ const educationMarks: Record<string, string> = {
                   })}
                 </ul>
               </section>
+              </div>
               );
             })}
             {honors.length > 0 && (
-              <section class="resume-section" id="honors" aria-labelledby="honors-title">
+              <div id="honors">
+              <section class="resume-section" aria-labelledby="honors-title">
                 <div class="section-header"><h3 class="section-title" id="honors-title">Honors</h3></div>
                 <ul class="entry-description">{honors.map(honor => <li>{honor}</li>)}</ul>
               </section>
+              </div>
             )}
-            <section class="resume-section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
+            <div id="toolkit">
+            <section class="resume-section toolkit-section" aria-labelledby="toolkit-title">
               <div class="section-header"><h3 class="section-title" id="toolkit-title">Tech Stack</h3></div>
               <p class="stack-intro">What I use to build software, analyze data, and run experiments.</p>
               <ul class="toolkit-list">{toolkit.map(tool => <li>{tool}</li>)}</ul>
             </section>
+            </div>
           </section>
 
           <section id="answer-view" aria-labelledby="answer-title" hidden>
@@ -198,7 +207,8 @@ const educationMarks: Record<string, string> = {
         </div>
       </main>
 
-      <footer class="site-footer" id="contact">
+      <div id="contact">
+      <footer class="site-footer">
         <div class="email-composer liquid-glass">
         {emailContact && (
           <form class="requires-js" id="email-form" aria-label="Compose an email" action={emailContact.href} novalidate>
@@ -254,6 +264,7 @@ const educationMarks: Record<string, string> = {
         </div>
         <p class="site-copyright">© <span id="copyright-year">{new Date().getFullYear()}</span> Sohit Patro. All rights reserved.</p>
       </footer>
+      </div>
     </div>
     {import.meta.env.DEV && <div id="portfolio-review-toolbar"></div>}
     {import.meta.env.PROD && <Analytics />}
@@ -262,7 +273,6 @@ const educationMarks: Record<string, string> = {
 
 <script>
   import '../scripts/composer';
-  import '../scripts/glass-optics';
   import '../scripts/models';
   import '../scripts/carousel';
   import '../scripts/settings';

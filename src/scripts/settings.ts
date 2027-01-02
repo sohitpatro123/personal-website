@@ -1,12 +1,27 @@
 const photoButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-photo-value]')];
 const caption = document.querySelector('#photo-caption');
 const reflection = document.querySelector<HTMLElement>('.wallpaper-reflection');
+const light = reflection?.querySelector<HTMLElement>('.reflection-light');
 
-if (reflection) {
+if (reflection && light) {
   const cursorMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
   let frame = 0;
+  let lastFrame = 0;
   let cursorX = 0;
   let cursorY = 0;
+  let lightX = 0;
+  let lightY = 0;
+
+  // Ease toward the cursor, then stop drawing frames once the light has caught up.
+  const followCursor = (now: number) => {
+    const pull = 1 - Math.exp(-Math.max(0, now - lastFrame) / 45);
+    lastFrame = now;
+    lightX += (cursorX - lightX) * pull;
+    lightY += (cursorY - lightY) * pull;
+    const settled = Math.hypot(cursorX - lightX, cursorY - lightY) < .5;
+    light.style.transform = `translate3d(${lightX}px, ${lightY}px, 0)`;
+    frame = settled ? 0 : window.requestAnimationFrame(followCursor);
+  };
 
   const hideReflection = () => {
     window.cancelAnimationFrame(frame);
@@ -18,13 +33,14 @@ if (reflection) {
     if (!cursorMotion.matches || event.pointerType === 'touch') return;
     cursorX = event.clientX;
     cursorY = event.clientY;
-    if (frame) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = 0;
-      reflection.style.setProperty('--reflection-x', `${cursorX}px`);
-      reflection.style.setProperty('--reflection-y', `${cursorY}px`);
+    if (!reflection.hasAttribute('data-pointer-active')) {
+      lightX = cursorX;
+      lightY = cursorY;
       reflection.toggleAttribute('data-pointer-active', true);
-    });
+    }
+    if (frame) return;
+    lastFrame = performance.now();
+    frame = window.requestAnimationFrame(followCursor);
   }, { passive: true });
 
   document.documentElement.addEventListener('pointerleave', hideReflection);

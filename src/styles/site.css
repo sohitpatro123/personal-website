@@ -10,7 +10,7 @@
   font-weight: 700;
   color-scheme: light;
   --page: #040509;
-  --wallpaper-image: url('/images/glass-wave-dots.png');
+  --wallpaper-image: url('/images/glass-wave-dots.webp');
   --ink: #14213a;
   --text: #fff;
   --focus: #315b97;
@@ -38,8 +38,8 @@ body::before, html::before {
   content: '';
   position: fixed;
   inset: 0;
-  background: var(--wallpaper-image) center bottom / cover no-repeat;
-  filter: brightness(.65);
+  /* Darken inside the same background. A filter here would run again on every frame. */
+  background: linear-gradient(rgb(0 0 0 / .35) 0 0), var(--wallpaper-image) center bottom / cover no-repeat;
   pointer-events: none;
 }
 body::before { z-index: -1; }
@@ -107,7 +107,6 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   -webkit-backdrop-filter: blur(var(--glass-blur, 5px));
   backdrop-filter: blur(var(--glass-blur, 5px));
 }
-.liquid-glass[data-glass-optic]::after { backdrop-filter: blur(var(--glass-blur, 5px)) var(--glass-optic); }
 :where(.glass-control, .site-shell button:not(.photo-stamp), .site-shell summary) { border-radius: 99rem; }
 .glass-control { display: inline-flex; align-items: center; min-height: 2.6rem; padding: .44rem .96rem; font-size: .95rem; text-decoration: none; }
 .liquid-glass :where(.glass-control, button, summary) {
@@ -122,8 +121,6 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 
 .site-bar { position: sticky; top: .62rem; z-index: 10; width: fit-content; max-width: 100%; margin: clamp(.9rem, 2.3vw, 1.9rem) auto clamp(.95rem, 2.3vw, 1.9rem); }
 .nav-glass {
-  --glass-depth: 19;
-  --glass-bevel: 13;
   --glass-blur: 12px;
   display: flex;
   justify-content: center;
@@ -167,7 +164,6 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   padding-block: clamp(1rem, 3vw, 2.75rem);
 }
 .hero-card {
-  --glass-depth: 49;
   width: 100%;
   padding-block: clamp(2.5rem, 5.4vw, 4.75rem);
   padding-inline: clamp(1.3rem, 3.4vw, 2.95rem);
@@ -256,7 +252,7 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero, .resume-section:not(#education), .site-footer {
+    .hero, :not(#education) > .resume-section, .site-footer {
       animation: section-zoom linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
@@ -605,9 +601,8 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    mask: var(--wallpaper-image) center bottom / cover no-repeat;
-    mask-mode: luminance;
-    filter: blur(3px);
+    /* The wallpaper's softened luminance, saved as an alpha mask. */
+    mask: url('/images/glass-wave-glow.webp') center bottom / cover no-repeat;
     mix-blend-mode: screen;
   }
 }
@@ -623,20 +618,26 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .wallpaper-reflection::before {
-    content: '';
+  /* The blurred light is drawn once inside this layer. Following the cursor only moves the finished layer. */
+  .reflection-light {
     position: absolute;
     inset: 0 auto auto 0;
     width: max(3rem, 8vw);
     height: clamp(13rem, 52vh, 34rem);
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+    will-change: transform;
+  }
+  .reflection-light::before {
+    content: '';
+    position: absolute;
+    inset: 0;
     border-radius: 999px;
     background: rgb(209 230 255 / .88);
     filter: blur(max(1.5rem, 4vw));
-    opacity: 0;
-    transform: translate3d(var(--reflection-x, 50vw), var(--reflection-y, 50vh), 0) translate(-50%, -50%) skewX(-8deg);
-    transition: transform 160ms ease-out, opacity 160ms ease-out;
+    transform: translate(-50%, -50%) skewX(-8deg);
   }
-  .wallpaper-reflection[data-pointer-active]::before { opacity: 1; }
+  .wallpaper-reflection[data-pointer-active] > .reflection-light { opacity: 1; }
 }
 @keyframes chromatic-edge {
   0%, 100% { box-shadow: var(--glass-rim); }
@@ -690,7 +691,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   .liquid-glass { --panel-tint: #192131; }
   .entry-tech-stack li { background-color: #292d34; }
   .site-shell :is(.glass-control, button:not(.photo-stamp), summary) { --glass-fill: #192131; }
-  .liquid-glass::after, .liquid-glass[data-glass-optic]::after,
+  .liquid-glass::after,
   .site-shell :is(.glass-control, button, summary), .entry-tech-stack li {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
