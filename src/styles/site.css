@@ -71,15 +71,16 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 }
 .hero-optics { position: absolute; pointer-events: none; }
 
-/* Clear glass keeps its lighting at the edges and lets the backdrop show through. */
+/*
+ * Clear glass keeps its lighting at the edges and lets the wallpaper show through a light tint.
+ * Avoid backdrop-filter here. It reruns for every panel on every frame, which stutters in browsers without graphics acceleration.
+ */
 :where(.glass-control, .site-shell button:not(.photo-stamp), .site-shell summary) {
   color: var(--text);
   background-color: var(--glass-fill);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow);
   text-shadow: inherit;
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
 }
 
 .liquid-glass {
@@ -90,22 +91,15 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   border-radius: 1.25rem;
   box-shadow: 0 2px 5px rgb(13 29 57 / .13), 0 14px 30px -15px rgb(8 22 49 / .36);
 }
-.liquid-glass::before, .liquid-glass::after {
+.liquid-glass::before {
   content: '';
   position: absolute;
+  z-index: -1;
   inset: 0;
   border-radius: inherit;
-  pointer-events: none;
-}
-.liquid-glass::before {
-  z-index: -1;
   background-color: var(--panel-tint, var(--panel-fill));
   box-shadow: var(--glass-rim);
-}
-.liquid-glass::after {
-  z-index: -2;
-  -webkit-backdrop-filter: blur(var(--glass-blur, 5px));
-  backdrop-filter: blur(var(--glass-blur, 5px));
+  pointer-events: none;
 }
 :where(.glass-control, .site-shell button:not(.photo-stamp), .site-shell summary) { border-radius: 99rem; }
 .glass-control { display: inline-flex; align-items: center; min-height: 2.6rem; padding: .44rem .96rem; font-size: .95rem; text-decoration: none; }
@@ -114,14 +108,13 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   --glass-hover: rgb(255 255 255 / calc(.24 * var(--glass-opacity-scale)));
   border-color: var(--hairline);
   box-shadow: inset 0 1px 1px rgb(255 251 248 / .49);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 .site-shell :where(button, a, summary, input):focus-visible { outline-offset: 4px; }
 
 .site-bar { position: sticky; top: .62rem; z-index: 10; width: fit-content; max-width: 100%; margin: clamp(.9rem, 2.3vw, 1.9rem) auto clamp(.95rem, 2.3vw, 1.9rem); }
 .nav-glass {
-  --glass-blur: 12px;
+  /* Page content scrolls behind the navigation, so its tint is solid. */
+  --panel-tint: #2e3034;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -226,8 +219,6 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
   padding: .4rem;
   background: #fffaf4;
   box-shadow: inset 0 1px 2px rgb(255 255 255 / .7);
-  -webkit-backdrop-filter: blur(3px) saturate(125%);
-  backdrop-filter: blur(3px) saturate(125%);
   clip-path: url('#photo-stamp-edge');
 }
 .stamp-paper img { grid-area: 2 / 1; display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
@@ -412,6 +403,7 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   margin: 0;
   padding: .22rem .78rem;
   color: #fff;
+  background-color: rgb(255 255 255 / .07);
   font-size: .76rem;
   font-weight: 600;
 }
@@ -420,10 +412,6 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
     background-color: rgb(255 255 255 / .14);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18);
   }
-}
-.entry-tech-stack li {
-  -webkit-backdrop-filter: blur(28px);
-  backdrop-filter: blur(28px);
 }
 @media (hover: hover) and (prefers-reduced-transparency: no-preference) {
   .entry-tech-stack li:hover {
@@ -601,9 +589,6 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    /* The wallpaper's softened luminance, saved as an alpha mask. */
-    mask: url('/images/glass-wave-glow.webp') center bottom / cover no-repeat;
-    mix-blend-mode: screen;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -618,24 +603,33 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  /* The blurred light is drawn once inside this layer. Following the cursor only moves the finished layer. */
+  /*
+   * The light is a soft-edged window that follows the cursor over a still copy of the wallpaper's highlights.
+   * Both layers are drawn once. Moving them only changes transforms, and only the lit patch is composited.
+   */
   .reflection-light {
+    --light-blur: max(1.5rem, 4vw);
+    --light-width: calc(max(3rem, 8vw) + 7 * var(--light-blur));
+    --light-height: calc(clamp(13rem, 52vh, 34rem) + 6 * var(--light-blur));
     position: absolute;
-    inset: 0 auto auto 0;
-    width: max(3rem, 8vw);
-    height: clamp(13rem, 52vh, 34rem);
+    top: calc(var(--light-height) / -2);
+    left: calc(var(--light-width) / -2);
+    width: var(--light-width);
+    height: var(--light-height);
+    overflow: hidden;
+    mask: url('/images/cursor-light.webp') center / 100% 100% no-repeat;
     opacity: 0;
     transition: opacity 160ms ease-out;
     will-change: transform;
   }
-  .reflection-light::before {
-    content: '';
+  .reflection-highlights {
     position: absolute;
-    inset: 0;
-    border-radius: 999px;
-    background: rgb(209 230 255 / .88);
-    filter: blur(max(1.5rem, 4vw));
-    transform: translate(-50%, -50%) skewX(-8deg);
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 100vh;
+    background: url('/images/glass-wave-glow.webp') center bottom / cover no-repeat;
+    will-change: transform;
   }
   .wallpaper-reflection[data-pointer-active] > .reflection-light { opacity: 1; }
 }
@@ -691,9 +685,4 @@ button.entry-icon[aria-expanded='true'] { border-color: var(--focus); }
   .liquid-glass { --panel-tint: #192131; }
   .entry-tech-stack li { background-color: #292d34; }
   .site-shell :is(.glass-control, button:not(.photo-stamp), summary) { --glass-fill: #192131; }
-  .liquid-glass::after,
-  .site-shell :is(.glass-control, button, summary), .entry-tech-stack li {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }

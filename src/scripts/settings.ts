@@ -2,8 +2,9 @@ const photoButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-pho
 const caption = document.querySelector('#photo-caption');
 const reflection = document.querySelector<HTMLElement>('.wallpaper-reflection');
 const light = reflection?.querySelector<HTMLElement>('.reflection-light');
+const highlights = light?.querySelector<HTMLElement>('.reflection-highlights');
 
-if (reflection && light) {
+if (reflection && light && highlights) {
   const cursorMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
   let frame = 0;
   let lastFrame = 0;
@@ -20,6 +21,8 @@ if (reflection && light) {
     lightY += (cursorY - lightY) * pull;
     const settled = Math.hypot(cursorX - lightX, cursorY - lightY) < .5;
     light.style.transform = `translate3d(${lightX}px, ${lightY}px, 0)`;
+    // Move the highlights the opposite way so they stay aligned with the wallpaper.
+    highlights.style.transform = `translate3d(${-lightX}px, ${-lightY}px, 0)`;
     frame = settled ? 0 : window.requestAnimationFrame(followCursor);
   };
 
